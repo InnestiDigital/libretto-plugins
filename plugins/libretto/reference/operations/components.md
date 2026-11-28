@@ -36,7 +36,7 @@ Example input:
 
 ## instance.setProp
 
-Set or clear one prop of a component instance: the words, picture, link or choice the component shows from it. null clears it, and the component's default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type and choices (`prop_value`); refused for a node that is not an instance (`invalid_input`).
+Set or clear one prop of a component instance or embedded surface view: the words, picture, link or choice it shows from it. null clears it, and the component or surface default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type and choices (`prop_value`); refused for a node that is neither an instance nor a view (`invalid_input`).
 
 - **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "button".
@@ -45,7 +45,7 @@ Set or clear one prop of a component instance: the words, picture, link or choic
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `prop` | string | yes | The prop's name, as the component's definition declares it. |
+| `prop` | string | yes | The prop's name, as the component's definition or target surface declares it. |
 | `value` | string \| number \| boolean \| null \| (string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>)[] \| Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>> \| null | yes |  |
 
 Example inputs:
@@ -59,7 +59,7 @@ Example inputs:
 
 ## instance.override
 
-Set or clear the override of one part inside an instance: its own style and props on this instance only, the component left as it is. null clears the whole override of that part, style and props together. Refused for a node that is not an instance (`invalid_input`); the validator refuses a part the component does not have (`instance.overrides`).
+Set or clear the override of one part inside an instance or view: its own style and props on this placement only, the component or target surface left as it is. null clears the whole override of that part, style and props together. Refused for a node that is neither an instance nor a view (`invalid_input`); the validator refuses a part the target does not have (`instance.overrides`, `view.overrides`).
 
 - **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "position", "align", "centre", "center", "part".
@@ -68,7 +68,7 @@ Set or clear the override of one part inside an instance: its own style and prop
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `inner` | string | yes | The id of the node in the component's own tree (the definition read lists them). |
+| `inner` | string | yes | The id of the node in the component's or target surface's tree. |
 | `override` | { style?: Record<string, Record<string, string (max 4000) \| number \| { $token: … } \| { $cell: … } \| … \| … \| … \| { $bind: …, template?: …, fallback?: …, pair?: … } \| { $switch: … } \| { $format: … }>>, props?: Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \|… (the whole schema: discover_operations with names) | yes |  |
 
 Example input:

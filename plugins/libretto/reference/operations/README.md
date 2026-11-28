@@ -2,7 +2,7 @@
 
 # Libretto operations on a core site
 
-What a token of a core site is offered: 8 tools, 160 ops, 34 doors, 10 acts only a person does and 47 resources. Every op and door runs in a batch sent to `apply_ops` (or judged by `dry_run_ops`); `discover_operations` with a name gives the live description, examples and schema. This reference is the same registry, written for reading: [tools, resources and plain words](tools-and-resources.md), [what only a person does](person-only.md).
+What a token of a core site is offered: 8 tools, 165 ops, 35 doors, 10 acts only a person does and 49 resources. Every op and door runs in a batch sent to `apply_ops` (or judged by `dry_run_ops`); `discover_operations` with a name gives the live description, examples and schema. This reference is the same registry, written for reading: [tools, resources and plain words](tools-and-resources.md), [what only a person does](person-only.md).
 
 | Domain | Ops and doors |
 |---|---|
@@ -19,7 +19,7 @@ What a token of a core site is offered: 8 tools, 160 ops, 34 doors, 10 acts only
 | [Site, settings and domains](site-settings-and-domains.md) | `integrations.set`, `site.setLocales`, `site.setMainLocale`, `site.restoreMainLocale`, `site.setSeo`, `settings.setNotFound`, `settings.setGeneral`, `domain.list`, `domain.add`, `domain.verify`, `domain.primary`, `domain.delete`, `site.update`, `site.create`, `site.duplicate` |
 | [Forms, members and mail](forms-members-and-mail.md) | `form.create`, `form.update`, `form.setAction`, `form.delete`, `formField.add`, `formField.update`, `formField.move`, `formField.remove`, `memberRole.create`, `memberRole.rename`, `memberRole.delete`, `submission.list`, `form.testEmail`, `member.list`, `member.invite`, `member.setRoles`, `member.setStatus`, `member.delete`, `member.signOutAll`, `submission.setStatus`, `submission.delete`, `mail.read`, `mail.test` |
 | [Publication and history](publication-and-history.md) | `version.snapshot`, `publication.publish`, `version.publish`, `version.rollback`, `history.undo`, `history.redo` |
-| [Canvas formats and outputs](canvases.md) | `format.create`, `format.update`, `format.remove`, `outputProfile.create`, `outputProfile.update`, `outputProfile.remove`, `surface.set`, `output.check` |
+| [Canvas formats, nested views and outputs](canvases.md) | `view.insert`, `view.setRef`, `view.pin`, `format.create`, `format.update`, `format.remove`, `outputProfile.create`, `outputProfile.update`, `outputProfile.remove`, `surface.set`, `output.check`, `surface.setProp`, `view.usedIn`, `output.render` |
 
 ## What the server tells an agent on connect
 
@@ -42,12 +42,12 @@ The MCP `instructions`, as the server sends them:
 
 The `guide` field of `site_context`, as the server answers it:
 
-> Core engine: send batches with `baseRevisions` (pass `only: "baseRevisions"` for every leaf path) and a fresh `requestId`; undo your newest step with history.undo, else send `revert`.
+> Core engine: send batches with `baseRevisions` (`only: "baseRevisions"` for all paths) and a fresh `requestId`; undo newest step via history.undo, else send `revert`.
 >
-> Use discover_operations (word, prefix, or `names`), read `recipes` for multi-step workflows, and edit header/footer/layout parts inside component.edit.
+> Use discover_operations (word, prefix, `names`), read `recipes` for workflows, edit header/footer/layout inside component.edit.
 >
-> Doors run alone in a batch: publication.publish (confirmed ["publish"], human go only), media.uploadFile (a file as base64 in `data`: pictures and SVG at most 5 MB, PDF and video 20 MB), font.uploadFace, design.import, and platform doors.
+> Doors run alone: publication.publish (confirmed ["publish"], human go only), media.uploadFile (base64 `data`: images/SVG <= 5 MB, PDF/video <= 20 MB), font.uploadFace, design.import, output.render, platform doors.
 >
-> A ZIP of files: a person uploads it in Admin › Media (urls.places["media"]), which takes no media file over 20 MB either; font faces cap at 2 MB in Design › Fonts (urls.places["editor.design"]).
+> ZIP uploads: Admin › Media (urls.places["media"], <= 20 MB/file); fonts <= 2 MB in Design › Fonts (urls.places["editor.design"]).
 >
-> Contrast is checked at WCAG AA (urls.places["editor.checks"]); inspect changes with render_preview (or mode "audit") and report gaps with report_issue.
+> WCAG AA contrast (urls.places["editor.checks"]); verify via render_preview (or mode "audit"), report gaps via report_issue.

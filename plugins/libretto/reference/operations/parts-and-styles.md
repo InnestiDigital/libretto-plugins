@@ -24,6 +24,7 @@ Insert new nodes (one part and what it holds) as child `index` of a parent node,
 | `motion` | object |  | The timelines (and, on a page, the states) that name only the new nodes. |
 | `motion` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| …, reverse?: true } \| { kind: "scroll", range: […, …], within?: str… (the whole schema: discover_operations with names) |  |  |
 | `motion` › `states` | Record<string, { kind: "gate", scope: "page", inputs: ("wheel" \| "touchmove" \| "click" \| "pointerdown" \| "keydown" \| { key: … })[], preventDefault: boolean, values: [string, string, string], openWhen?: { timelineEnd: string }, timeoutMs?: number, reducedMotion?: "open", lock?: true, skip?: true, deepLink?: "open", repl… (the whole schema: discover_operations with names) |  |  |
+| `pins` | Record<string, { tree: { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, theme?: …, mixins?: …, ds?: …, dsMixins?: …, kind: …, as: …, children: …, split?: …, fit?: …… (the whole schema: discover_operations with names) |  |  |
 
 Example inputs:
 

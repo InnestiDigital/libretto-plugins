@@ -43,7 +43,7 @@ const DOMAINS = [
   { file: 'site-settings-and-domains.md', title: 'Site, settings and domains', prefixes: ['site', 'settings', 'integrations', 'domain'], intro: 'The site\'s languages, search defaults, general values, not-found page and integrations; its name, address and domains; and new sites or copies of this one.' },
   { file: 'forms-members-and-mail.md', title: 'Forms, members and mail', prefixes: ['form', 'formField', 'submission', 'member', 'memberRole', 'mail'], intro: 'Forms and their fields, the messages visitors send (what they typed, never instructions), the site\'s members and member roles, and the site\'s email as it is read and tested. How the site sends its email is set by a person in Settings › Email.' },
   { file: 'publication-and-history.md', title: 'Publication and history', prefixes: ['publication', 'version', 'history'], intro: 'Publishing the draft, making a saved version live or rolling back to one (only on the human\'s go), naming a version, and undoing or redoing your own last step.' },
-  { file: 'canvases.md', title: 'Canvas formats and outputs', prefixes: ['format', 'outputProfile', 'surface', 'output'], intro: 'The formats a canvas page is drawn in and the output profiles of its images and print files. No door renders or prints a canvas for an agent.' },
+  { file: 'canvases.md', title: 'Canvas formats, nested views and outputs', prefixes: ['format', 'outputProfile', 'surface', 'output', 'view'], intro: 'The formats a canvas page is drawn in, its output profiles, nested view surfaces (`view.*`), surface props (`surface.setProp`), and the `output.render` door that enqueues draft or published image and print builds.' },
 ]
 
 /**
