@@ -10,14 +10,14 @@ A page's record (name, address, status, place, access, layout, head, article lis
 
 Give a page that has no content its content, whole: its tree, timelines, states and head. A page made with page.add has its content already; this is for a page record made with page.create, or one whose content page.drop took. Refused when the page has content (`duplicate_key`); the validator checks the tree.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
 | `content` | object | yes | The page's content: `tree` (its `format` and `v` as the schema fixes them, `root`, `nodes`), `timelines` and `states` ({} for none), `head` (`title`, `lang`), optionally `sections` (the node whose children are the page's sections). |
 | `content` › `tree` | { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, Record<string, …>>, attrs?: Record<string, … \| … \| …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audience?: { who: …, roles?: … } \| { who: … }, locked?: true, meta?: Record<string, … (the whole schema: discover_operations with names) | yes |  |
-| `content` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| …[] \| Record<string, …> } \| { kind: "scroll", range:… (the whole schema: discover_operations with names) | yes |  |
+| `content` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| …[] \| Record<string, …>, reverse?: true } \| { kind: … (the whole schema: discover_operations with names) | yes |  |
 | `content` › `states` | Record<string, { kind: "gate", scope: "page", inputs: ("wheel" \| "touchmove" \| "click" \| "pointerdown" \| "keydown" \| { key: … })[], preventDefault: boolean, values: [string, string, string], openWhen?: { timelineEnd: string }, timeoutMs?: number, reducedMotion?: "open", lock?: true, skip?: true, deepLink?: "open", repl… (the whole schema: discover_operations with names) | yes |  |
 | `content` › `head` | { title: string (max 200), lang: string, metaTitle?: string (min 1, max 200), description?: string (min 1, max 1000), noIndex?: true, ogImage?: uuid, canonical?: string (max 2000), subject?: { type: "SoftwareApplication", category?: string, operatingSystem?: string (min 1, max 80), offer?: { price: string, currency: st… (the whole schema: discover_operations with names) | yes |  |
 | `content` › `contrast` | { bypasses: Record<string, { text: string \| "*", ground: string \| "canvas", ratio: number ≥1 ≤21 \| null, required: 3 \| 4.5, by: string (min 1, max 200), at: string (min 1, max 40), reason: string (min 1, max 500) }> } |  |  |
@@ -35,7 +35,7 @@ Example input:
 
 Take a page's content away (its tree, timelines, states and head), leaving its record. To delete a page use page.remove, its record and content in one step. Refused when the page has no content (`unknown_page`).
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Example input:
 
 Frame a page with one of the site's layouts, with that layout's variant, props and overrides for this page alone; null takes its layout off. A layout is the component of role `layout` that draws the header, the footer and the frame round the page. Refused for a page the site does not have (`unknown_page`); the validator checks the layout and its role.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Example inputs:
 
 Create a page's record alone (its address, status, parent, place, type and name), with no tree: page.init gives it one. To add a page as a person does, use page.add, which makes the record and a first tree in one step and draws the id. Refused with `duplicate_key` (the id is taken), `page.slug` (a sibling holds the address in some language, or the slug is reserved at the top level), `page.parent` (the parent is no page, or makes a cycle), `page.folder` (a folder that is a draft or has an access rule) and `route.taken` (an item or another page answers the path).
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Example input:
 
 Delete a page's record alone; its tree goes with page.drop in the same batch. To delete a page as a person does, use page.remove (the record and the tree in one step). Refused with `page.has_children` (pages sit under it; detail.pages), `page.home` (the home page), `page.inMenu` (a menu links it; detail.menus), `page.linked` (something links to it; detail.links) and `unknown_page`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Example input:
 
 Set a page's address segment in the main language (`slug`) and in other languages (`slugs`: language → slug; null removes one, so that language answers `slug`). A slug is lower-case words joined by `-`, or a dynamic segment `[name]`. Refused with `page.slug` (a sibling holds it in some language, it is reserved at the top level, or a language in `slugs` is the main one or none of the site's) and `route.taken` (an item or another page answers the new path).
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "address", "slug".
 
 | Input | Type | Required | Says |
@@ -136,7 +136,7 @@ Example inputs:
 
 Mark a page `published` (part of what the next publish puts live) or `draft` (kept off the live site). Publishing the site is `publication.publish`; this only says whether the page is part of it. Refused with `page.folder` (a folder is never a draft) and `unknown_page`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "online", "unpublish", "offline", "hide", "show".
 
 | Input | Type | Required | Says |
@@ -154,7 +154,7 @@ Example input:
 
 Put a page under another page (`parentId`; null: the top level), at `position` among its siblings; its address follows its parent's path. Refused with `page.parent` (the parent is no page of the site, or is the page itself or under it), `page.slug` (a new sibling holds its slug) and `route.taken`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "reorder".
 
 | Input | Type | Required | Says |
@@ -176,7 +176,7 @@ Example inputs:
 
 Set who opens a page: members only (`requireAuth`), the member roles that open it (`requiredRoles`: any one of them; none: every signed-in member) and its password. Send the password in plain words: the server puts its hash in its place before the op runs, so no log entry or read holds it; null removes it, absent keeps it. Refused with `page.access` (roles without requireAuth), `memberRole.unknown` (a role the site does not have) and `page.folder` (a folder takes no access rule).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "private", "password".
 
 | Input | Type | Required | Says |
@@ -199,7 +199,7 @@ Example inputs:
 
 Set where the items of a dynamic page (one page per item of a collection) answer: under the page's path or at the top of the site. `nested` answers at /<page path>/<item slug> (the default); `root` at /<item slug>, sharing the top level with the pages, and each item's nested path then answers 301 to it. Refused with `page.not_dynamic` (the page is no dynamic page) and `route.taken`, listing every clash, when a page, another item or a reserved path holds an item's path.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -216,8 +216,8 @@ Example input:
 
 Set what a list of pages shows of a page and who wrote it: its excerpt per language, its listing picture, its author's name and, when the author is a person of the site, their user id. An article's card on its blog's list reads these. A field given is set, null clears it, a field left out is kept. Refused with `page.image` (no such picture in the media library, or a file that is no picture) and `page.locale` (an excerpt language the site does not have).
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "blog", "article", "post".
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "blog", "article", "post", "author".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -254,7 +254,7 @@ Example input:
 
 Set a page's name in one language (`locale`; absent: the site's main language): the name page lists and menus show. The title search results and the browser tab show is the head's (page.setHead `title` and `metaTitle`). Refused with `unknown_page`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "title".
 
 | Input | Type | Required | Says |
@@ -276,7 +276,7 @@ Example inputs:
 
 Copy a page (`from`: its record and its tree) as a new page `pageId` with its own address (`slug`) and name (`title`), beside it. The copy is shown unless `status` says draft (it goes live at the next publish like any change); its other-language slugs and the home flag are not copied, and its head title takes the new name. Refused with `duplicate_key` (the new id is taken), `unknown_page` (no source page), `page.slug` (a sibling holds the slug) and `route.taken`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "blog", "article", "post".
 
 | Input | Type | Required | Says |
@@ -296,9 +296,9 @@ Example input:
 
 ## page.revert
 
-Bring a page back as an earlier version held it: its record and its tree, whole, in one step that undo takes back. Read `page-restore/<version>?page=<pageId>` (the `versions` read names the versions, `version-pages/<version>` the pages each holds): its `ops` bring the page back as one step, so send them as they are. Who opens the page (members only, roles, password) stays as the draft has it, and the live site changes only at the next publish. The page must be in the draft (a deleted page comes back with page.create and page.init). Refused with `page.revertMissing` (detail: missing, names) when the site no longer has the layout, a component, the parent page or the collection the version named, and `unknown_page`.
+Bring a page back as an earlier version held it: its record and its tree, whole, in one step that undo takes back. Read `page-restore/<version>?page=<pageId>` (the `versions` read names the versions, `version-pages/<version>` the pages each holds): its `ops` bring the page back as one step, so send them as they are. Who opens the page (members only, roles, password) stays as the draft has it, and the live site changes only at the next publish. A page from before a change of the site's main language comes back in the main language the site has now, its old words a translation (`mainLocale`). The page must be in the draft (a deleted page comes back with page.create and page.init). Refused with `page.revertMissing` (detail: missing, names) when the site no longer has the layout, a component, the parent page or the collection the version named, and `unknown_page`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "rollback", "bring", "recover".
 
 | Input | Type | Required | Says |
@@ -317,25 +317,26 @@ Bring a page back as an earlier version held it: its record and its tree, whole,
 | `record` › `itemRoute` | "nested" \| "root" |  |  |
 | `content` | object |  | The page's tree as the version held it, as the page.revert of `page-restore/<version>?page=<pageId>` carries it; absent when the page had no tree of its own (a folder). |
 | `content` › `tree` | { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, Record<string, …>>, attrs?: Record<string, … \| … \| …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audience?: { who: …, roles?: … } \| { who: … }, locked?: true, meta?: Record<string, … (the whole schema: discover_operations with names) | yes |  |
-| `content` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| …[] \| Record<string, …> } \| { kind: "scroll", range:… (the whole schema: discover_operations with names) | yes |  |
+| `content` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| …[] \| Record<string, …>, reverse?: true } \| { kind: … (the whole schema: discover_operations with names) | yes |  |
 | `content` › `states` | Record<string, { kind: "gate", scope: "page", inputs: ("wheel" \| "touchmove" \| "click" \| "pointerdown" \| "keydown" \| { key: … })[], preventDefault: boolean, values: [string, string, string], openWhen?: { timelineEnd: string }, timeoutMs?: number, reducedMotion?: "open", lock?: true, skip?: true, deepLink?: "open", repl… (the whole schema: discover_operations with names) | yes |  |
 | `content` › `head` | { title: string (max 200), lang: string, metaTitle?: string (min 1, max 200), description?: string (min 1, max 1000), noIndex?: true, ogImage?: uuid, canonical?: string (max 2000), subject?: { type: "SoftwareApplication", category?: string, operatingSystem?: string (min 1, max 80), offer?: { price: string, currency: st… (the whole schema: discover_operations with names) | yes |  |
 | `content` › `contrast` | { bypasses: Record<string, { text: string \| "*", ground: string \| "canvas", ratio: number ≥1 ≤21 \| null, required: 3 \| 4.5, by: string (min 1, max 200), at: string (min 1, max 40), reason: string (min 1, max 500) }> } |  |  |
 | `content` › `l10n` | Record<string, Record<string, { v: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>, src: string, from?: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …> }>> |  |  |
 | `content` › `surface` | { formats: string (min 1, max 64)[] (≤12), master: string (min 1, max 64), outputs?: { format: string (min 1, max 64), profile: string (min 1, max 64) }[] (≤48) } |  |  |
 | `content` › `sections` | string |  | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
+| `mainLocale` | string |  | The site's main language `record` and `content` are written in, as the page.revert of `page-restore/<version>?page=<pageId>` carries it. When the site has made another language its main one since (site.setMainLocale), the page comes back rewritten into that one as the change rewrote every page; absent: they are in the main language the site has now. |
 
 Example input:
 
 ```json
-{"pageId":"e71e23d0-36c6-40c0-afa1-261ab27cf2b4","record":{"slug":"contatti","status":"published","parentId":null,"position":50,"pageType":"static","title":{"it":"Contatti"},"layout":{"key":"layout.default"}},"content":{"tree":{"format":"splash.tree","v":4,"root":"ct0body0","nodes":{"ct0body0":{"kind":"frame","as":"body","children":["ct0sect0"]},"ct0sect0":{"kind":"frame","as":"section","children":["ct0head0"]},"ct0head0":{"kind":"text","as":"h1","text":"Contatti"}}},"timelines":{},"states":{},"head":{"title":"Contatti","lang":"it"}}}
+{"pageId":"e71e23d0-36c6-40c0-afa1-261ab27cf2b4","record":{"slug":"contatti","status":"published","parentId":null,"position":50,"pageType":"static","title":{"it":"Contatti"},"layout":{"key":"layout.default"}},"content":{"tree":{"format":"splash.tree","v":4,"root":"ct0body0","nodes":{"ct0body0":{"kind":"frame","as":"body","children":["ct0sect0"]},"ct0sect0":{"kind":"frame","as":"section","children":["ct0head0"]},"ct0head0":{"kind":"text","as":"h1","text":"Contatti"}}},"timelines":{},"states":{},"head":{"title":"Contatti","lang":"it"}},"mainLocale":"it"}
 ```
 
 ## page.add
 
-Add a page as a person does: its record and a first tree a visitor can see (its name as the heading of a first section), in one step; the core draws its id and answers `{ pageId }`. Give its name, its address, where it goes and the layout that frames it. It is shown at once (the next publish puts it live) unless `status` is `draft`, and a section added later goes beside the first one. Use it rather than page.create and page.init, which a stored log and an import write. Refused with `unknown_page` (no such parent), `unknown_component` (no layout by that key), `page.slug` (a sibling holds the address, or it is reserved) and `route.taken`.
+Add a page as a person does: its record and a first tree a visitor can see (its name as the heading of a first section), in one step; the core draws its id and answers `{ pageId }`. Give its name, its address, where it goes, the layout that frames it and its kind (`pageType`, one of `static`: a page, the default; `blog-index`: a blog's page, its articles under it; `article`: an article; `folder`: only gives the pages under it their address and has no tree). It is shown at once (the next publish puts it live) unless `status` is `draft`, and a section added later goes beside the first one. Use it rather than page.create and page.init, which a stored log and an import write. Refused with `unknown_page` (no such parent), `unknown_component` (no layout by that key), `page.folder` (a folder with a draft status or a layout), `page.slug` (a sibling holds the address, or it is reserved) and `route.taken`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -346,6 +347,7 @@ Add a page as a person does: its record and a first tree a visitor can see (its 
 | `position` | integer ≥0 |  | Its place among its siblings (lower first); absent: after the last. |
 | `layout` | string \| null |  | The key of a layout of the site that frames it (its header and footer); absent: the home page's layout; null: none. |
 | `status` | "draft" \| "published" |  | `draft`: hidden from visitors until shown (page.setStatus); absent: published (shown at the next publish). |
+| `pageType` | "static" \| "blog-index" \| "article" \| "folder" |  | What kind of page: `static` (absent: a page), `blog-index` (a blog: the page that lists its articles), `article` (an article, under its blog's page; page.setArticle sets its excerpt, picture and author), `folder` (a path segment only: the pages under it take its address, and it shows nothing itself: no tree, no layout, never a draft). |
 | `declares` | false |  | Leave it out: only a step stored before pages said which node holds their sections carries false. |
 
 Example inputs:
@@ -359,12 +361,18 @@ Example inputs:
 ```json
 {"title":"Bozza di progetto","slug":"bozza-progetto","status":"draft"}
 ```
+```json
+{"title":"Progetti","slug":"progetti","pageType":"folder"}
+```
+```json
+{"title":"Diario","slug":"diario","pageType":"blog-index"}
+```
 
 ## page.remove
 
 Delete a page as a person does: its record and its tree, in one step that undo puts back. Use it rather than page.delete and page.drop. Refused with `page.has_children` (pages sit under it: move or delete them first), `page.home` (the home page), `page.inMenu` (a menu links it: menuItem.remove first; detail.menus), `page.linked` (something links to it; detail.links), `page.notFoundPage` (the page shown at a missing address: settings.setNotFound first) and `unknown_page`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -380,7 +388,7 @@ Example input:
 
 Set or clear fields of a page's head, what search engines, link previews and the browser tab read. Its fields: title, meta title, description, social image, canonical address, noindex and structured-data subject. A field given is set, null clears it (the title cannot be cleared), a field left out is kept. A field's value in another language is a translation (translation.set, pointer `/head/<field>`). Refused with `head.image` (no such image in the media library, or an SVG or a video), `head.subject` (a subject reading fields the page's collection lacks, or on a page that is no dynamic page) and `unknown_page` (the page has no tree).
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "title", "seo", "share", "sharing".
 
 | Input | Type | Required | Says |

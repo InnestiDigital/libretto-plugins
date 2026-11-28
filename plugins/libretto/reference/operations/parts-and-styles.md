@@ -10,8 +10,8 @@ The parts of a page's tree, or of a component's own tree (`at: { component: <key
 
 Insert new nodes (one part and what it holds) as child `index` of a parent node, on a page or in a component's own tree. Use it for a part built from scratch: a text, a picture, a box holding them. For a whole section built from one of the site's components use section.insert or section.addKind; for a saved preset, preset.insert; for one component, instance.insert. Every node of `nodes` hangs from `root`; the motion wholly inside them (`motion`) and their translations (`l10n`) may come with them. Refusals: `op_target` (no such parent, or an index past its children), `not_a_parent` (a text or a picture holds no children), `duplicate_id`, `orphan_node`, `invalid_input`; the tree it leaves is validated, a broken rule refusing with its id (`tree.content-model`: an element that may not hold another; `css.grammar`; `ref.token`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "wrap", "group".
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "wrap", "group", "layout", "map".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Insert new nodes (one part and what it holds) as child `index` of a parent node,
 | `nodes` | Record<string, { name?: string (min 1, max 80), style?: Record<string, Record<string, … \| … \| … \| … \| … \| … \| … \| …>>, attrs?: Record<string, string (max 1000) \| { $item: … } \| { $bind: …, template?: …, fallback?: …, pair?: … }>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audience?: { who: "members", rol… (the whole schema: discover_operations with names) | yes | The new nodes by id (8 characters of a-z and 0-9, none on the tree yet), each by `kind`: `frame` (an element, `as`: div, section, article, a, ul, li; `children`: ids), `text` (`as`: p, h1 to h6, span; `text` or `runs`), `image` (`src`: `{ $media: <media id> }` of the library, `alt`), `media` (video or audio), `embed`, `vector`, `repeat`, `instance`, `field`, `widget`. Any may carry `name`, `style` (by scope), `attrs`, `anchor`. |
 | `l10n` | Record<string, Record<string, { v: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>, src: string, from?: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …> }>> |  | Translations of the new nodes' fields: locale → pointer (`/tree/nodes/<id>/text`) → entry. |
 | `motion` | object |  | The timelines (and, on a page, the states) that name only the new nodes. |
-| `motion` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| … } \| { kind: "scroll", range: […, …], within?: string, anchor?: st… (the whole schema: discover_operations with names) |  |  |
+| `motion` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| …, reverse?: true } \| { kind: "scroll", range: […, …], within?: str… (the whole schema: discover_operations with names) |  |  |
 | `motion` › `states` | Record<string, { kind: "gate", scope: "page", inputs: ("wheel" \| "touchmove" \| "click" \| "pointerdown" \| "keydown" \| { key: … })[], preventDefault: boolean, values: [string, string, string], openWhen?: { timelineEnd: string }, timeoutMs?: number, reducedMotion?: "open", lock?: true, skip?: true, deepLink?: "open", repl… (the whole schema: discover_operations with names) |  |  |
 
 Example inputs:
@@ -38,7 +38,7 @@ Example inputs:
 
 Remove a node and everything under it, with its translations and the motion wholly inside it. The timelines and states that name only its nodes go with it, and the waits on that motion (a gate that opens when one of its timelines ends); `motion: false` leaves that motion where it is, `waits: false` those waits. For a whole section of a page use section.remove, for one item of a list slot.remove. Refusals: `op_target` (no such node, or the tree's root), `template_node` (a part a repeat or an instance draws: remove the repeat or the instance), `lock.removed` (a locked node or one under it: tree.set_locked unlocks it), `motion.starts_from_wait` (a timeline that stays starts from a wait it would take). Output: `{ took: { timelines, states, locks } }` of the motion it took (`locks`: the gates among its states that held the page's scroll), else null.
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "unwrap".
 
 | Input | Type | Required | Says |
@@ -61,8 +61,8 @@ Example inputs:
 
 Move a node, with everything under it, to another parent or to another place among its siblings. `index` counts the parent's children once the node has left. To wrap parts in a new box: tree.insert an empty frame where the first part is, then tree.move each part into it (index 0, 1, 2) in one batch; to unwrap, tree.move the box's children out after it, then tree.remove the box. Refusals: `op_target` (no such node or parent, or a node a repeat or an instance holds), `cycle` (the parent is inside the node), `not_a_parent`, `lock.moved` (a locked node keeps its parent).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "wrap", "unwrap", "group", "reorder".
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "wrap", "unwrap", "group", "layout", "reorder".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -81,8 +81,8 @@ Example input:
 
 Set or clear props of a node: its own name, a link's address and target, a picture's file and alt text, an anchor, a surface, a line that fills a width (`fit`). null clears a prop, and the translations of what it held. Its words, style, attributes, visibility and place have their own ops (tree.set_text, tree.set_style, tree.set_attrs, tree.set_visibility, tree.move), its element tree.set_type; `kind` never changes. Refusals: `invalid_input` for one of those fields (`text`, `style`, `children`, `kind`, `hidden`), `invalid_node` for a prop the node's kind does not take; the validator's rules (`link.target`, `media.ref`, `text.fit`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "picture", "image", "photo", "video", "alt", "link".
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "picture", "image", "photo", "video", "alt", "link", "map", "marker".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -109,7 +109,7 @@ Example inputs:
 
 Give each heading below a node that has no anchor one made from its words, unique in the tree, so a `#` link reaches it. `tags` takes the texts of those elements instead of the headings. The anchors are stored, so a link to one survives a later edit of its words; tree.set_props `anchor` sets one by hand. Output: node id → the anchor given.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -130,7 +130,7 @@ Example inputs:
 
 Lock a node to its place, or unlock it. A locked node keeps its parent and cannot be removed (later edits that would are refused as `lock.moved` and `lock.removed`); its words, props and style stay editable. Use it for the parts the page's structure needs, such as the frame that holds its sections.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -146,10 +146,10 @@ Example input:
 
 ## tree.set_style
 
-Set or clear CSS declarations of a node in one style scope. `scope` says when they hold: `base` always, `bp:md` while the site's `md` breakpoint holds, `s:hover` while hovered, `mq:(max-width: 767.98px)`, parts joined by `|` (`bp:md|s:hover`); the field gives the whole grammar. A value is CSS text, a number or a design token (`{ $token: 'color.text.accent' }`); null clears that property in the scope. To hide a part on some screens only, set `display: none` in a `bp:` or `mq:` scope. A header, footer or component part is styled in its component's tree (`at: { component }`), one instance alone with instance.override. Refusals: the site's guidelines (`guideline.fixed`; `guideline.choice`: the property takes one of the tokens discovery lists), the validator's (`css.grammar`, `ref.token` for an unknown token, `scope.known` for an unknown breakpoint, state or part, `scope.selector`). A text colour that fails AA on its ground is corrected in the same step by the contrast check, or refused.
+Set or clear CSS declarations of a node in one style scope. `scope` says when they hold: `base` always, `bp:md` while the site's `md` breakpoint holds, `s:hover` while hovered, `mq:(max-width: 767.98px)`, a named part of a component as `p:overlay` or `p:body` (its name comes from the component definition), parts joined by `|` (`bp:md|s:hover`); the field gives the whole grammar. Position and alignment inside a component are written on the part, not on the text node it holds. A value is CSS text, a number or a design token (`{ $token: 'color.text.accent' }`); null clears that property in the scope. To hide a part on some screens only, set `display: none` in a `bp:` or `mq:` scope. A header, footer or component part is styled in its component's tree (`at: { component }`), one instance alone with instance.override. Refusals: the site's guidelines (`guideline.fixed`; `guideline.choice`: the property takes one of the tokens discovery lists), the validator's (`css.grammar`, `ref.token` for an unknown token, `scope.known` for an unknown breakpoint, state or part, `scope.selector`). A text colour that fails AA on its ground is corrected in the same step by the contrast check, or refused.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "colour", "color", "spacing", "padding", "margin", "css", "mobile", "phone", "responsive".
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "colour", "color", "spacing", "position", "align", "centre", "center", "layout", "hero", "part", "scope", "padding", "margin", "css", "mobile", "phone", "responsive".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -169,30 +169,36 @@ Example inputs:
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"link0001","scope":"s:hover","declarations":{"text-decoration-line":"underline"}}
 ```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"card0001","scope":"p:body","declarations":{"place-content":"start"}}
+```
 
 ## tree.set_attrs
 
-Set or clear HTML attributes of a node: `aria-*`, `role`, `lang`, `hreflang`, `title`, `tabindex`, `open` and `data-*`. null clears one; any other name is refused (`invalid_node`). In a repeat's template a value may read the item (`{ $item: 'title' }`).
+Set or clear HTML attributes of a node: `aria-*`, `role`, `lang`, `hreflang`, `title`, `tabindex`, `open` and `data-*`. null clears one; any other name is refused (`invalid_node`). In a repeat's template, a component's tree or a dynamic page a value may read the item (`{ $item: 'title' }`, `{ $bind: 'item.title' }`); elsewhere it is refused (`ref.context`, `bind.context`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `attrs` | Record<string, string \| null> | yes | Attribute name → value, null to clear it. |
+| `attrs` | Record<string, string (max 1000) \| { $item: string } \| { $bind: string (max 80), template?: string (min 1, max 80), fallback?: string (max 200), pair?: { foreground: string (min 3, max 120), background: string (min 3, max 120), theme?: string (min 1, max 64) } } \| null> | yes | Attribute name → value (a text, an item field or a bind), null to clear it. |
 
-Example input:
+Example inputs:
 
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"nav00001","attrs":{"aria-label":"Menu principale","title":null}}
+```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"cardlnk1","attrs":{"aria-label":{"$bind":"item.title","template":"Vai a {value}"}}}
 ```
 
 ## tree.set_meta
 
 Set or clear editor metadata on a node: notes the editor keeps for itself, never drawn on the site. null clears a key.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -210,7 +216,7 @@ Example input:
 
 Hide a node from every visitor on every screen, or show it again; it stays in the tree and in the editor. To hide it on some screen widths only, set `display: none` with tree.set_style in a `bp:` or `mq:` scope; on a collection's list or item pages only, tree.set_show_on; from members or guests only, tree.set_audience.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "hide", "show".
 
 | Input | Type | Required | Says |
@@ -229,7 +235,7 @@ Example input:
 
 Show a node only on a collection page's list (`list`) or only on its item pages (`item`), or on every page again (null). Use it in the tree of a page that serves a collection's list and its items. The tree's root shows on every page (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "hide", "show", "mobile", "phone", "responsive".
 
 | Input | Type | Required | Says |
@@ -248,7 +254,7 @@ Example input:
 
 Show a node only to the site's signed-in members, only to guests, or to every visitor again (`audience: null`). With `who: members`, `roles` narrows it to members holding one of those member roles. A whole page's access is page.setAccess; this is for a part of a page, or of the header and footer (inside component.edit of their definition). Refused: `audience.role` (a member role the site does not have: memberRole.create adds one), `op_target` (no such node, or the tree's root, which every visitor gets).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "hide", "private".
 
 | Input | Type | Required | Says |
@@ -270,7 +276,7 @@ Example inputs:
 
 Change the HTML element a frame, a text or a media node renders as: a heading's level, a box made a section or a link, a video made audio. Other kinds are refused (`invalid_input`), an element the kind does not take too (`invalid_node`); the validator refuses one its place forbids (`tree.content-model`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -291,8 +297,8 @@ Example inputs:
 
 Set the words a text node shows in the site's main language: plain words (`text`) or runs with marks (`runs`: bold, italic, links, line breaks), exactly one of the two. Other languages are translation.set's; when a text goes from plain words to runs or back, its translations follow it. In a repeat's template a text may read the item (`{ $item: 'title' }`), in a component a prop (`{ $prop: 'title' }`). Refused for a node that is not a text (`invalid_input`); the validator checks the runs (`text.runs`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "heading", "headline", "title", "text", "words".
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "heading", "headline", "title", "text", "words", "hero".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -314,7 +320,7 @@ Example inputs:
 
 Set or clear the theme of a node and everything under it: one of the site's themes, such as its dark one, which its tokens follow there. Use it to put a section or a card in another theme; `theme: null` clears it, and the node takes the theme around it. Refused: `theme.known` (the site has no such theme, or a token set it reads is missing), `op_target` (no such node).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "dark".
 
 | Input | Type | Required | Says |
@@ -336,7 +342,7 @@ Example inputs:
 
 Set or clear the mixins a node takes: named styles of the site (mixin.set), in order, the later winning, below the node's own style. `mixins: null` clears them. Refused: `mixin.known` (a mixin the site does not have, or one listed twice), `op_target` (no such node).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -354,7 +360,7 @@ Example input:
 
 Copy a part and everything under it right after itself, under fresh ids, with the motion wholly inside it. Use it for a part inside a section or a card (a paragraph, a picture, a column); copy a whole section with section.insert from a page, and a list's item with slot.add. The copy is named `name` when given; an anchor is not copied; motion that also reaches outside the part stays behind, named in a `motion.left_behind` finding (`motion: false` copies none). Refused: `duplicate.not_a_part` (the tree's root, or a part a list or a repeat holds; for a list's item the sentence names the slot.add with `source: { copy }` that copies it), `op_target` (no such node). Output: { root } of the copy.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|

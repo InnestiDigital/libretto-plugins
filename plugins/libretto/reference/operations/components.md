@@ -10,7 +10,8 @@ The site's components (their tree, props, slots, parts, states, variants and cel
 
 Place an instance of one of the site's components (a card, a call to action, a gallery) as child `index` of a parent, with its props and variant. For a whole section of a page use section.insert, for a saved preset preset.insert. Refusals: `unknown_component` (the site has no such component), `duplicate_id`, `invalid_node`; the validator's `instance.overrides` (an override of a node the component lacks).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "button".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -37,7 +38,8 @@ Example input:
 
 Set or clear one prop of a component instance: the words, picture, link or choice the component shows from it. null clears it, and the component's default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type and choices (`prop_value`); refused for a node that is not an instance (`invalid_input`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "button".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -59,7 +61,8 @@ Example inputs:
 
 Set or clear the override of one part inside an instance: its own style and props on this instance only, the component left as it is. null clears the whole override of that part, style and props together. Refused for a node that is not an instance (`invalid_input`); the validator refuses a part the component does not have (`instance.overrides`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "position", "align", "centre", "center", "part".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -78,7 +81,8 @@ Example input:
 
 Choose an instance's value on one of its component's variant axes (a tone, a size, a layout), or clear it (null: the component's default). Refused for a node that is not an instance (`invalid_input`); the validator refuses a value the axis does not have.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "button".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -97,7 +101,7 @@ Example input:
 
 Replace everything that fills one slot of an instance: the new parts (`fill`, their root ids in order) with their `nodes`; the previous ones are removed. To add, move or remove one item of a list (a slide, a card), use slot.add, slot.move or slot.remove. Refusals: `duplicate_id`, `orphan_node` (a node under no fill root), `invalid_node`, `invalid_input` (not an instance).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -117,11 +121,11 @@ Example input:
 
 Store a new component of the site: its tree, props, slots, named parts, states, variant axes and cells, whole. To make a component from a part of a page, in one batch: component.define with the part's nodes as its tree, tree.remove the part, instance.insert an instance of the new component at its place. `role: 'layout'` makes a page layout (its `main` slot draws the page). Refused when the key exists (`duplicate_key`); the validator checks the tree, the binds and the cells.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `definition` | { key: string, version: string, role?: "component" \| "layout", section?: true, tree: { root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, …>, attrs?: Record<string, …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audience?: { who: "members", … } \| { who: "guests", … (the whole schema: discover_operations with names) | yes | The component: `key` (a-z, 0-9, `.`, `_`, `-`), `version` (`1.0.0`), `tree` (`root` and `nodes`, as tree.insert takes them), `props` (each `{ name, type, bind: [{ node, prop }] }`: the node field it fills), `slots`, `parts` (name → node id), `states`, `variants: { axes }`, `cells` ({} for none), `migrations` ([] for a new one). |
+| `definition` | { key: string, version: string, name?: Record<string, string (min 1, max 120)>, role?: "component" \| "layout", section?: true, tree: { root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, …>, attrs?: Record<string, …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audi… (the whole schema: discover_operations with names) | yes | The component: `key` (a-z, 0-9, `.`, `_`, `-`), `version` (`1.0.0`), `tree` (`root` and `nodes`, as tree.insert takes them), `props` (each `{ name, type, bind: [{ node, prop }] }`: the node field it fills), `slots`, `parts` (name → node id), `states`, `variants: { axes }`, `cells` ({} for none), `migrations` ([] for a new one). |
 
 Example input:
 
@@ -133,7 +137,7 @@ Example input:
 
 Delete a component of the site that nothing uses. Refused while a page or another definition (the header, the footer, a layout, a component) holds an instance of it, or a page has it as its layout (`in_use`: the sentence names them, its paths are their trees: remove or replace the instances there first), and for a key the site does not have (`unknown_component`).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -147,10 +151,10 @@ Example input:
 
 ## component.edit
 
-Apply tree, repeat and instance ops, tree.duplicate and preset.insert, to one component's own tree as one op. The header, the footer and each page layout are components too (the site read lists them: `region.header`, `region.footer`, `layout.default`), so this changes their parts in one step. Each carried op names the component as its place (`at: { component: <key> }`) and takes the input it takes alone. Refusals: `invalid_input` for an op it cannot carry, an input that op does not take, or another place; any refusal of a carried op.
+Apply tree, repeat and instance ops, tree.duplicate and preset.insert to one component's own tree, and timeline and track ops to its motion, as one op. The header, the footer and each page layout are components too (the site read lists them: `region.header`, `region.footer`, `layout.default`), so this changes their parts and their motion in one step. Each carried op names the component as its place (`at: { component: <key> }`) and takes the input it takes alone. Refusals: `invalid_input` for an op it cannot carry, an input that op does not take, or another place; any refusal of a carried op.
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "header", "footer".
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "header", "footer", "position", "part".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -167,7 +171,7 @@ Example input:
 
 Give a component a newer version, with the migration that brings the instances of the previous one up (`ops`). Use it when a change to a component's props or parts would break instances made before; an edit that keeps them working needs no new version. Refusals: `version_not_newer`, `unknown_component`.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -185,12 +189,12 @@ Example input:
 
 Put a component back whole as an earlier definition of it held it (the undo of component.publish, or an older version brought back), keeping the colour pairs accepted on the component now. Refusals: `unknown_component`, `invalid_input` (the definition's key is not `key`); the validator checks the definition.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `key` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
-| `definition` | { key: string, version: string, role?: "component" \| "layout", section?: true, tree: { root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, …>, attrs?: Record<string, …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audience?: { who: "members", … } \| { who: "guests", … (the whole schema: discover_operations with names) | yes | The whole definition to put back, as the definition read or an earlier version gives it. |
+| `definition` | { key: string, version: string, name?: Record<string, string (min 1, max 120)>, role?: "component" \| "layout", section?: true, tree: { root: string, nodes: Record<string, { name?: string (min 1, max 80), style?: Record<string, …>, attrs?: Record<string, …>, anchor?: string, hidden?: true, showOn?: "list" \| "item", audi… (the whole schema: discover_operations with names) | yes | The whole definition to put back, as the definition read or an earlier version gives it. |
 
 Example input:
 
@@ -202,7 +206,7 @@ Example input:
 
 Replace a component's props whole: each one's name, type, label per language, choices, default and the node fields it fills (`bind: [{ node, prop }]`). An instance sets them with instance.setProp. Refusals: `unknown_component`, `invalid_input` (a list the definition does not take); the validator checks each bind (`definition.bind`).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -219,7 +223,7 @@ Example input:
 
 Replace a component's slots whole: each named place an instance fills with parts of its own (a gallery's slides, a list's cards), the frame they go in and what it accepts. Refusals: `unknown_component`, `invalid_input`; the validator checks the nodes they name.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -236,7 +240,8 @@ Example input:
 
 Replace a component's named parts whole: the names its cells, `p:<part>` style scopes and instance overrides use for the nodes of its tree. Refusals: `unknown_component`, `invalid_input`; the validator checks the nodes they name.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "part".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -253,7 +258,7 @@ Example input:
 
 Replace the states a component declares: the names its cells may style besides those every component has (`hover`, `focus-visible`, `current`). Refusals: `unknown_component`, `invalid_input`.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -270,7 +275,7 @@ Example input:
 
 Replace a component's variant axes whole, and which of their values are hidden: each axis (a tone, a size) and the values an instance chooses from on it (instance.setVariant). A hidden value (`hidden`, axis → values) is still drawn where a use has it but no longer offered; `{}`: none hidden; without `hidden`, a value hidden before stays hidden while its axis keeps it. A cell key names a value of the `size` axis in its size place and a value of any other axis in its variant place. Refusals: `unknown_component`, `invalid_input`.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required |
 |---|---|---|
@@ -291,13 +296,13 @@ Example inputs:
 
 Set or remove a timeline that ships with a component: it plays in every instance, on that instance's nodes. Its trigger, durations and delays may read the instance's props (`{ $prop: 'speed' }`), and `present` plays it only while a condition on props holds. null removes it. Refused for a key the site lacks (`unknown_component`); the validator checks what it names (`timeline.targets`).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `key` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `id` | string | yes | The timeline's id in the component. |
-| `timeline` | { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| … } \| { kind: "scroll", range: […, …], within?: string, anchor?: string, axis?: "i… (the whole schema: discover_operations with names) | yes | The timeline, as timeline.create takes one, its nodes the component's own; null removes it. |
+| `timeline` | { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| …, reverse?: true } \| { kind: "scroll", range: […, …], within?: string, anchor?: s… (the whole schema: discover_operations with names) | yes | The timeline, as timeline.create takes one, its nodes the component's own; null removes it. |
 
 Example input:
 
@@ -309,7 +314,8 @@ Example input:
 
 Set or clear one cell of a component: one style value for a variant, a size, a state, a part and a breakpoint, `*` standing for any. Use it to style a component's variants (a dark tone's background, a small size's padding) apart from its tree's own style. A value is CSS text, a number or a token; a `use` cell (`*.*.*.<part>.*.use`) holds `{ $use: { key, variant } }`, the component that part draws. null clears it. Refusals: `unknown_component`; the validator's `scope.known` (a variant, size, state, part or breakpoint the component does not declare), `css.grammar`, `ref.token`, `definition.use`.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "align", "centre", "center", "part", "map".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -330,7 +336,7 @@ Example inputs:
 
 Set or clear one of the site's mixins: a named style every node that lists it takes, so one edit changes them all. A mixin has a label and a style by scope (any scope but `p:` and `sub:`); nodes take it with tree.set_mixins; `mixin: null` clears it. Refused: `mixin.known` (clearing or breaking a mixin nodes still list: the refusal names them, take it off them first).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "css".
 
 | Input | Type | Required | Says |
@@ -348,7 +354,7 @@ Example input:
 
 Make a part of a component present only while a prop holds a value or a condition on its props holds, or always present (null). An instance whose prop is empty then draws no such part: an eyebrow line, a button without a link. Refusals: `unknown_component`; the validator's `definition.presence` (a part or a prop the component lacks).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -369,7 +375,7 @@ Example inputs:
 
 Mark a component as a section a person adds to a page (`section: true`), or unmark it. Only a marked component is offered among the sections and taken by section.insert; a layout never is. What it draws does not change. Refused: `unknown_component` (no such definition).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -386,7 +392,7 @@ Example input:
 
 Accept a text and ground pair that fails AA or cannot be measured for every instance of a component, from a page where an instance shows it. It is a person's decision, the site administrator's: an agent cannot send it, and asks a person to accept the pair in Libretto, or fixes the colour instead. An instance reads the pair as accepted while it measures as it did here. To keep a pair on one page only, a person uses contrast.bypass. Refused: `contrast.not_in_component` (text and ground are not both inside one instance), `contrast.unknown_pair`, `unknown_component`, `duplicate_key` (already accepted), `unknown_page`.
 
-- **op**; class `contrast` (a person: Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -407,7 +413,7 @@ Example input:
 
 Take back the acceptance of a pair on a component, named by the component's own node ids: the next write that changes the pair on a page judges it again. Like component.acceptContrast, it is the site administrator's alone; an agent cannot send it. Refused: `op_target` (the pair is not accepted).
 
-- **op**; class `contrast` (a person: Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|

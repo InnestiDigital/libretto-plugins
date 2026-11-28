@@ -10,7 +10,7 @@ Publishing the draft, making a saved version live or rolling back to one (only o
 
 Name the site as it is now: a version to publish, compare with or return to. It changes nothing on the site, and undo does not take it back. Refused with `version.exists` when the name is taken.
 
-- **op**; class `publish` (Content author, Designer, Administrator); dry_run_ops judges it; not undoable.
+- **op**; class `publish` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; not undoable.
 - Found by the plain words: "snapshot", "version".
 
 | Input | Type | Required | Says |
@@ -26,9 +26,9 @@ Example input:
 
 ## publication.publish
 
-Publish the draft: it goes live as the next version (v<N>), all or nothing; the live pages are cleared, the search index rebuilt and the version's screenshots taken. Only on the human's go, alone in a batch with confirmed ["publish"]. Pass baseRevisions as you read the draft: a draft that moved since is refused as stale_revision. A dry run judges it with nothing stored. The same requestId again answers the first publish.
+Publish the draft: it goes live as the next version (v<N>), all or nothing; the live pages are cleared, the search index rebuilt and the version's screenshots taken. Only on the human's go, alone in a batch with confirmed ["publish"]. Pass baseRevisions as you read the draft: a draft that moved since is refused as stale_revision. A dry run judges it with nothing stored and answers what goes live (`goesLive`: the changes counted, each page, collection and part of the design with its first changes, the items by their titles) and `needs: ["publish"]`: ask your person "go?" with it. The same requestId again answers the first publish.
 
-- **door**, alone in its batch; class `publish` (Content author, Designer, Administrator); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `publish` (Content author, Designer, Administrator, Workspace owner); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
 - Found by the plain words: "publish", "live", "online".
 
 | Input | Type | Required |
@@ -45,7 +45,7 @@ Example input:
 
 Make a saved version live (`version`, as the versions resource names it), forward only: going back is version.rollback. Only on the human's go, alone in a batch with confirmed ["publish"]; a dry run judges it with nothing stored.
 
-- **door**, alone in its batch; class `publish` (Content author, Designer, Administrator); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `publish` (Content author, Designer, Administrator, Workspace owner); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
 - Found by the plain words: "publish", "live", "version".
 
 | Input | Type | Required |
@@ -62,7 +62,7 @@ Example input:
 
 Make live again a version that was live before; the draft keeps the edits made since. The live pages are cleared, the search index rebuilt and the screenshots taken. Only on the human's go, alone in a batch with confirmed ["publish"]; a dry run judges it with nothing stored.
 
-- **door**, alone in its batch; class `rollback` (Administrator); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `rollback` (Administrator, Workspace owner); needs `"confirmed": ["publish"]`; dry_run_ops judges it; not undoable.
 - Found by the plain words: "live", "rollback", "version".
 
 | Input | Type | Required |
@@ -77,9 +77,9 @@ Example input:
 
 ## history.undo
 
-Take back your own last step: the newest step of the site's history, when it is yours. Alone in a batch with { step }: the entryId your write answered (its answer offers this call as `undo` while the step is the newest). Refused as stale_step when another step came since, as not_own_step for a step someone else made (a person undos it in History), and with the role refusal when your role could not make the change.
+Take back your own last step: the newest step of the site's history, when it is yours. An older step of yours is the newest again once every step after it is undone (yours with history.undo, a person's in History): send its entryId then. Alone in a batch with { step }: the entryId your write answered (its answer offers this call as `undo` while the step is the newest). Refused as stale_step when another step came since: the refusal names the newer steps and who made them (`newer`), the values your step replaced (`before`) and the batch that writes them back (`revert`), to send as a batch of its own; as not_own_step for a step someone else made (a person undos it in History), and with the role refusal when your role could not make the change.
 
-- **door**, alone in its batch; class `write` (Content author, Designer, Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `write` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "undo", "bring".
 
 | Input | Type | Required |
@@ -94,9 +94,9 @@ Example input:
 
 ## history.redo
 
-Put your own step back again: the newest undo of the site's history, when the step is yours. Alone in a batch with { step }: the entryId your write answered (its answer offers this call as `redo` while the step is the newest). Refused as stale_step when another step came since, as not_own_step for a step someone else made (a person redos it in History), and with the role refusal when your role could not make the change.
+Put your own step back again: the newest undo of the site's history, when the step is yours. Alone in a batch with { step }: the entryId your write answered (its answer offers this call as `redo` while the step is the newest). Refused as stale_step when another step came since: the refusal names the newest step and who made it; as not_own_step for a step someone else made (a person redos it in History), and with the role refusal when your role could not make the change.
 
-- **door**, alone in its batch; class `write` (Content author, Designer, Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `write` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "redo".
 
 | Input | Type | Required |

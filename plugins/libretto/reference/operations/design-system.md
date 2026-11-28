@@ -4,13 +4,13 @@
 
 Design tokens and the themes that read them, breakpoints, the site's guidelines, fonts (the upload doors and the ops they write), the contrast records only a person makes, and a whole design system in or out as a file (design.import, design.export).
 
-[`token.set`](#tokenset) · [`font.add`](#fontadd) · [`font.remove`](#fontremove) · [`theme.set`](#themeset) · [`themeSet.set`](#themesetset) · [`guideline.set`](#guidelineset) · [`breakpoint.set`](#breakpointset) · [`breakpoint.rename`](#breakpointrename) · [`contrast.correct`](#contrastcorrect) · [`contrast.correctLayout`](#contrastcorrectlayout) · [`contrast.bypass`](#contrastbypass) · [`contrast.unbypass`](#contrastunbypass) · [`contrast.restoreBypass`](#contrastrestorebypass) · [`contrast.dropBypass`](#contrastdropbypass) · [`font.uploadFace`](#fontuploadface) · [`font.addGoogle`](#fontaddgoogle) · [`font.setFace`](#fontsetface) · [`design.import`](#designimport) · [`design.export`](#designexport)
+[`token.set`](#tokenset) · [`font.add`](#fontadd) · [`font.remove`](#fontremove) · [`theme.set`](#themeset) · [`themeSet.set`](#themesetset) · [`guideline.set`](#guidelineset) · [`breakpoint.set`](#breakpointset) · [`breakpoint.rename`](#breakpointrename) · [`contrast.correct`](#contrastcorrect) · [`contrast.correctLayout`](#contrastcorrectlayout) · [`contrast.bypass`](#contrastbypass) · [`contrast.unbypass`](#contrastunbypass) · [`contrast.restoreBypass`](#contrastrestorebypass) · [`contrast.dropBypass`](#contrastdropbypass) · [`font.uploadFace`](#fontuploadface) · [`font.addGoogle`](#fontaddgoogle) · [`font.setFace`](#fontsetface) · [`design.import`](#designimport) · [`design.export`](#designexport) · [`contrast.requestAcceptance`](#contrastrequestacceptance) · [`contrast.requests`](#contrastrequests) · [`contrast.withdrawRequest`](#contrastwithdrawrequest)
 
 ## token.set
 
 Set or clear one design token in one of the site's token sets: a colour, a size, a font, a shadow, an easing, an alias of another token, or a group's extension. Every style that reads the token follows. Breakpoints are breakpoint.set's, a font file font.add's, a theme's own set themeSet.set's. Refusals: `invalid_input` (a path segment outside a-z, 0-9 and `-`), `token.extension_unknown` (an `$extensions.libretto` key Libretto does not know); the validator's `ref.token` (an alias to no token). A colour change that leaves a text failing AA is corrected in the same step by the contrast check, or refused.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "colour", "color", "palette", "brand", "font", "typography", "spacing", "tokens".
 
 | Input | Type | Required | Says |
@@ -54,7 +54,7 @@ Example input:
 
 Take a font file out of the site's fonts, with its face; the faces token goes with its last face. Refused: `font.unknown`, `font.inUse` (the family's last face while a token or a style names the family, naming them; send evenIfUsed to remove it anyway), `font.faceSet` (its face is in another token set: name it in set), `font_legacy` (a font with fields its undo could not add back).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "font".
 
 | Input | Type | Required | Says |
@@ -73,7 +73,7 @@ Example input:
 
 Set or remove one theme of the site, whole: its label, the token sets it reads in order, whether it is a draft and where it applies by itself. A draft is offered to no page or section until published; `activation` applies it by colour scheme, host or address prefix. To change one field, send the theme as it stands with that field changed. Which theme is the default does not change by edit. Refused with `theme.default` (making another theme the default, clearing the default, or a draft or activation on the default) and `theme.known` (a token set the site lacks, which themeSet.set adds; or removing a theme a part or a style names).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "colour", "color", "dark".
 
 | Input | Type | Required | Says |
@@ -94,7 +94,7 @@ Example inputs:
 
 Set or remove one token set a non-default theme reads, a DTCG token tree whose tokens win over the sets before it in the theme. The tree replaces the stored set. The default tokens are token.set's. Refused with `theme.known` (the key is a set of the default tokens, or a theme still reads the set being removed).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "dark".
 
 | Input | Type | Required | Says |
@@ -112,7 +112,7 @@ Example input:
 
 Set or clear one guideline rule: for a role, an op or op prefix and optionally a style property, whether it is fixed, free or a choice of tokens, with the note people read. A fixed rule refuses that role's batches with `guideline.fixed`; a choice rule refuses a style value outside its token group with `guideline.choice`. Where several rules match, the most specific wins (design system, then property, then op, then role), and fixed over choice over free. Discovery shows each op's verdict for the caller. A rule of null removes it. Refused: `invalid_input` (the stored guidelines are not rules).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -135,8 +135,8 @@ Example inputs:
 
 Set or clear one breakpoint: the media query a `bp:<name>` style scope stands for. To rename one, use breakpoint.rename, which rewrites every style that names it. Refused with `breakpoint.shadowed` (another token set holds it: edit it there), `breakpoint.unknown` (clearing one the set lacks) and `scope.known` (clearing a breakpoint a style still names).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "mobile", "phone", "responsive".
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "scope", "mobile", "phone", "responsive".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -157,7 +157,7 @@ Example inputs:
 
 Give a breakpoint another name, in one step: every style scope, component cell, motion, picture source and token value that names it names the new one. Refused with `breakpoint.taken` (the new name is `base` or another breakpoint's), `breakpoint.shadowed` (another token set holds it: rename it there), `breakpoint.fixed` (a document viewer spreads from it by name) and `breakpoint.unknown`.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -230,7 +230,7 @@ Example input:
 
 Keep a text and ground pair as it is although it fails AA or cannot be measured: a record on the page of who, when, the ratio it measures and why. It is a person's decision, the site administrator's: an agent cannot send it, and asks a person to accept the pair in Libretto, or fixes the colour instead. Text "*" keeps every text on a ground that cannot be measured (a moving, blended or pictured ground), through later text edits. A second bypass of a pair replaces its record. Refused: `contrast.unknown_pair` (the page has no such pair, or the ground makes no text unmeasurable), `contrast.unmeasured`, `unknown_page`.
 
-- **op**; class `contrast` (a person: Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -250,9 +250,9 @@ Example inputs:
 
 ## contrast.unbypass
 
-Take the bypass off a pair: the next write that touches the page judges the pair again and corrects it if it fails. Like contrast.bypass, it is the site administrator's alone; an agent cannot send it. Refused: `op_target` (the pair has no bypass).
+Take the bypass off a pair: the exact inverse of contrast.bypass. Nothing else changes: the pair stands as it stood before it was accepted (no colour is corrected, a pair that cannot be measured is not refused), listed in contrast/<pageId> as failing or unmeasurable, and the next write that changes its colours, ground or opacity, or tightens what it needs, judges it again. Like contrast.bypass, it is the site administrator's alone; an agent cannot send it. Refused: `op_target` (the pair has no bypass).
 
-- **op**; class `contrast` (a person: Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -310,9 +310,9 @@ Example input:
 
 ## font.uploadFace
 
-Add one face of a font family from a WOFF2, WOFF, TTF or OTF file (stored as WOFF2), with its weight (or a variable file's range), style, display, fallback and licence note. A face the library already holds is refused. Alone in a batch. The file travels as base64 in `data`, at most 20 MB per call; an archive or a larger file is refused with where a person uploads it. Every check of the admin's upload holds (type, size, content, the site's quota). A dry run makes the checks with nothing stored. Answers the write with `id`, the face's font id.
+Add one face of a font family from a WOFF2, WOFF, TTF or OTF file (stored as WOFF2, at most 2 MB by default via `FONT_MAX_FILE_MB`), with its weight (or a variable file's range), style, display, fallback and licence note. A face the library already holds is refused. Alone in a batch. The file travels as base64 in `data`, at most 20 MB per call; an archive or a larger file is refused with where a person uploads it. Every check of the admin's upload holds (type, size, content, the site's quota). Your batch `message` is the step History shows, with the file's name. A dry run makes the checks with nothing stored. Answers the write with `id`, the face's font id.
 
-- **door**, alone in its batch; class `design` (Administrator); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included; the only way to send `font.add`.
+- **door**, alone in its batch; class `design` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included; the only way to send `font.add`.
 - Found by the plain words: "upload", "font".
 
 | Input | Type | Required |
@@ -340,8 +340,8 @@ Example input:
 
 Self-host a Google Fonts family in the weights asked, upright and (`italic`) italic: every face is fetched from Google, checked and stored, and lands as one step or not at all. Alone in a batch; a dry run fetches and checks with nothing stored.
 
-- **door**, alone in its batch; class `design` (Administrator); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
-- Found by the plain words: "upload", "font", "typography".
+- **door**, alone in its batch; class `design` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
+- Found by the plain words: "upload", "brand", "font", "typography".
 
 | Input | Type | Required |
 |---|---|---|
@@ -362,7 +362,7 @@ Example input:
 
 Change a face's settings, as Design's face settings do: how it loads, the axes it pins (checked against its file), its fallback face (measured from the file). Alone in a batch; one undo restores it.
 
-- **door**, alone in its batch; class `design` (Administrator); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
+- **door**, alone in its batch; class `design` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
 - Found by the plain words: "font".
 
 | Input | Type | Required |
@@ -382,8 +382,8 @@ Example input:
 
 Import a design system file as Design › Import and export does: a zip of Tokens Studio's multi-file layout (or the zip design.export answers), one Tokens Studio file, one plain DTCG file (one set, named after the file) or a Figma variables export (a collection with several modes becomes a set per mode and a theme per mode). The file is compared with the site: each value is added or changed in its set, kept when it is the same, or skipped when its type is not the type the site's value of that name has or its name is not one a value may have; a new set becomes the site's own or a theme set; a theme the site has reads the new sets it lacks, and a theme the site lacks comes in as a draft, so nothing goes live; nothing is deleted and the site colours stay. Alone in a batch, the file as base64 in `data`, at most 20 MB. A dry run answers the plan (`added`, `changed`, `same`, `skipped`, each value in `rows`, the new sets, the themes) and the core's judgement of it, nothing stored; applied, it is one step one undo takes back.
 
-- **door**, alone in its batch; class `design` (Administrator); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
-- Found by the plain words: "import", "figma", "dtcg", "tokens".
+- **door**, alone in its batch; class `design` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included.
+- Found by the plain words: "brand", "import", "figma", "dtcg", "tokens".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -400,7 +400,7 @@ Example input:
 
 The design system as the zip Design › Import and export downloads: one DTCG file per token set in Tokens Studio's multi-file layout, `$themes.json` and `$metadata.json`, which opens in Figma through Tokens Studio or in Penpot. Answers the zip as base64 in `data`, with its `fileName` and the `files` it holds; the same files as text are the design-export resource. Styles, components and fonts are not tokens and stay out. It changes nothing.
 
-- **door**, alone in its batch; class `read` (Content author, Designer, Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `read` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "figma", "dtcg", "tokens", "export".
 - Input: `{}`.
 
@@ -408,4 +408,50 @@ Example input:
 
 ```json
 {}
+```
+
+## contrast.requestAcceptance
+
+Request acceptance: ask an administrator of the site to accept a change the contrast check refused (contrast.unverifiable, a text over a picture or an effect Libretto cannot measure; contrast.uncorrectable; contrast.item), since an agent never accepts contrast itself, whatever its role. Send the refused ops as you sent them, alone in a batch with the same baseRevisions, and a note for whoever decides. The change is not saved: it waits beside the site, not in the draft, until an administrator of the site accepts it in Libretto (one save by them, with the acceptances) or declines it with a reason. The identical request again answers the first; at most 20 wait per site and 5 per person. Refused as request.notRefused when the ops now save as they are, request.mayAccept never for an agent, request.overCap when their acceptances would not fit one save, and with the core's refusal when the ops are refused for another reason. Answers the request (`request.id`, `state`) and where a person decides it (`place`, Checks, with its link `href` to hand them); contrast.requests lists where yours stand.
+
+- **door**, alone in its batch; class `write` (Content author, Designer, Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable.
+
+| Input | Type | Required |
+|---|---|---|
+| `ops` | ({ name: string, input: string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Record<string, …>)[] \| Record<string, string \| number \| boolean \| null \| …[] \| Record<string, …>> })[] (≤100) | yes |
+| `note` | string (max 500) |  |
+
+Example input:
+
+```json
+{"ops":[{"name":"tree.set_style","input":{"at":{"page":"<pageId>"},"node":"<textNode>","scope":"base","declarations":{"color":"#5a5a5a"}}}],"note":"The title sits on the dark part of the photo."}
+```
+
+## contrast.requests
+
+Your requests of acceptance on this site, newest first, each with where it stands: open (waiting), accepted (the change is in the draft, with who accepted it and the step `entryId`), declined (with who and why), withdrawn, or stale (the page changed since: make the change again and request again). It changes nothing.
+
+- **door**, alone in its batch; class `read` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
+- Input: `{}`.
+
+Example input:
+
+```json
+{}
+```
+
+## contrast.withdrawRequest
+
+Withdraw one of your requests of acceptance still waiting (`request`, the id contrast.requestAcceptance answered). Nothing in the site changes. Refused as request.notYours for someone else's and request.closed once it is no longer waiting.
+
+- **door**, alone in its batch; class `write` (Content author, Designer, Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable.
+
+| Input | Type | Required |
+|---|---|---|
+| `request` | string (min 1, max 100) | yes |
+
+Example input:
+
+```json
+{"request":"<requestId>"}
 ```

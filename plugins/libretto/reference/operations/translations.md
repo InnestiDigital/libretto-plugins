@@ -10,7 +10,7 @@ What a field of a page or of a component reads in one of the site's other langua
 
 Set or clear one translation: what one field of a page, or of a component definition, reads in one of the site's other languages. The main language is never translated: change its words with tree.set_text (or instance.setProp, page.setHead). A translation made now is current; one whose main-language value changes later reads as stale until it is set again. Refused: `op_target` (the pointer names no field with a value), `l10n.locale` (not one of the site's other languages), `l10n.target` (a field that is not translated), `l10n.shape` (a value the field does not take), `head.image` (a social image that is not a picture of the media library).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "translate", "language", "heading", "headline", "text", "words".
 
 | Input | Type | Required | Says |

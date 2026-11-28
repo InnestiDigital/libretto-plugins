@@ -27,7 +27,7 @@ Example input:
 
 Take a file out of the media library when nothing shows it; its bytes stay stored, so the undo brings it back whole. Refused: `media.unknown`, `media.inUse` (a page, a component, a collection item, a page's listing or social picture, the SEO default, or the site's icon or logo names it, by reference or by its address; the refusal names where: take it out there first, or give it a new file with media.replaceBlob), `media_legacy` (an entry its undo could not add back).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Example input:
 
 Set what an author edits of a media file: its alt text and caption (one, or one per locale), credit, name in the library and focal point. A field given is written whole (null clears it); `unset` takes a field off; fields left out stay. Every place that shows the file reads this alt, but a part that holds its own alt (its alt prop) shows that one: clear it with tree.set_props alt null in the same batch. Refused: `media.unknown`, `media.locale` (a locale the site does not have), `invalid_input` (nothing to set or unset).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "picture", "image", "photo", "alt".
 
 | Input | Type | Required | Says |
@@ -69,7 +69,7 @@ Example inputs:
 
 Put media files in a folder, or at the top level of the library (folderId null). Refused: `media.unknown` (an id names no file), `mediaFolder.unknown` (no such folder).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Example input:
 
 Add a media folder: its name, at the top level of the library or under a folder. Put files in it with media.move. Refused: `mediaFolder.exists` (the id is taken), `mediaFolder.unknown` (no such parent), `mediaFolder.name` (a folder of that name is already there).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Example inputs:
 
 Rename a media folder; its files and folders stay in it. Refused: `mediaFolder.unknown`, `mediaFolder.name` (a folder of that name is already beside it).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Example input:
 
 Move a media folder, with what it holds, to the top level of the library or under another folder. Refused: `mediaFolder.unknown`, `mediaFolder.cycle` (under itself or one of its own folders), `mediaFolder.name` (a folder of that name is already there).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -170,7 +170,7 @@ Example input:
 
 Delete an empty media folder, with no files and no folders in it. Refused: `mediaFolder.unknown`, `mediaFolder.notEmpty` (move what it holds out first with media.move or mediaFolder.move), `mediaFolder.legacy` (a folder with fields its undo could not put back).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -184,9 +184,9 @@ Example input:
 
 ## media.uploadFile
 
-Upload a file into the media library (JPEG, PNG, GIF, WebP, SVG, MP4, WebM or PDF) with its folder, alt text, caption and credit; with `replaces` (a media id) the file becomes the new file of that entry, which keeps its words and folder, so every use follows. Alone in a batch. The file travels as base64 in `data`, at most 20 MB per call; an archive or a larger file is refused with where a person uploads it. Every check of the admin's upload holds (type, size, content, the site's quota). A dry run makes the checks with nothing stored. Answers the write with `id`, the file's media id.
+Upload a file into the media library with its folder, alt text, caption and credit; with `replaces` (a media id) the file becomes the new file of that entry, which keeps its words and folder, so every use follows. It takes pictures and drawings (JPEG, PNG, GIF, WEBP, SVG) at most 5 MB; videos (MP4, WEBM) at most 20 MB; PDF documents (PDF) at most 20 MB; one call carries at most 20 MB of file, so every file the library takes fits one call. Alone in a batch. The file travels as base64 in `data`, at most 20 MB per call; an archive or a larger file is refused with where a person uploads it. Every check of the admin's upload holds (type, size, content, the site's quota). Your batch `message` is the step History shows, with the file's name. A dry run makes the checks with nothing stored. Answers the write with `id`, the file's media id.
 
-- **door**, alone in its batch; class `content` (Content author, Designer, Administrator); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included; the only way to send `media.add`, `media.replaceBlob`.
+- **door**, alone in its batch; class `content` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included; the only way to send `media.add`, `media.replaceBlob`.
 - Found by the plain words: "upload", "picture", "image", "photo", "video", "replace", "logo", "favicon".
 
 | Input | Type | Required |

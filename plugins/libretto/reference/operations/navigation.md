@@ -10,7 +10,7 @@ The site's menus and their items, and the redirects the server answers before an
 
 Add a menu: its key (what a header, a footer or a page names to show it), its name in the editor and, optionally, its first items and its place among the menus. Refused with `menu.exists` (the key is taken), `menu.target` (an item leads to a page the site lacks), `menu.pageTwice` (one page linked twice), `menu.nesting` (a column title on a top-level item) and `menu.invalid` (too many items, an item id twice).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation".
 
 | Input | Type | Required | Says |
@@ -30,7 +30,7 @@ Example input:
 
 Change a menu's name in the editor; its key, what pages and layouts name, stays. Refused with `menu.unknown`.
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation".
 
 | Input | Type | Required | Says |
@@ -48,7 +48,7 @@ Example input:
 
 Delete a menu nothing shows. Refused with `menu.inUse` when a page, a layout or a component reads it (point them at another menu first) and `menu.unknown`.
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation".
 
 | Input | Type | Required | Says |
@@ -65,7 +65,7 @@ Example input:
 
 Add one item to a menu: at the top level, or under a top-level item (`parent`), at `index` (absent: last). Refused with `menu.pageTwice` (the menu already links that page), `menu.target` (no such page), `menu.nesting` (an item with children under a parent, a column title at the top level, no such parent), `menu.invalid` (an id the menu holds, too many items) and `menu.unknown`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation", "link".
 
 | Input | Type | Required | Says |
@@ -93,7 +93,7 @@ Example inputs:
 
 Remove an item from a menu, with the items under it. Refused with `menu.unknownItem` and `menu.unknown`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation".
 
 | Input | Type | Required | Says |
@@ -111,7 +111,7 @@ Example input:
 
 Move a menu item to another place: the top level, or under a top-level item (`parent`), at `index` (absent: last); the items under it move with it. Refused with `menu.nesting` (an item with children under another, an item under itself, a column title at the top level), `menu.unknownItem` and `menu.unknown`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation", "reorder".
 
 | Input | Type | Required | Says |
@@ -131,7 +131,7 @@ Example input:
 
 Change a menu item's words, where it leads or its column title (null clears the title); a field left out is kept. Refused with `menu.pageTwice` (the menu already links the new page), `menu.target` (no such page), `menu.nesting` (a column title on a top-level item), `menu.unknownItem` and `menu.unknown`.
 
-- **op**; class `pages` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `pages` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "menu", "navigation", "link".
 
 | Input | Type | Required | Says |
@@ -155,7 +155,7 @@ Example inputs:
 
 Add a redirect to the site's list: from a path of the site, or a path and everything under it, to a path of the site or an https address, with status 301 or 302. The server answers a redirect before any page. Refused with `redirect.duplicate` (that source has a rule already, a trailing slash ignored), `redirect.loop` (the chain leads back to one of its sources), `redirect.hidesPage` (the source is the address of a published page) and `redirect.invalid` (the list is full, or a rule is malformed).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "redirect".
 
 | Input | Type | Required | Says |
@@ -179,7 +179,7 @@ Example inputs:
 
 Change the redirect from source `from`: its source, target or status, the rule given whole as `redirect`. Refused with `redirect.unknown` (no rule from that source) and the checks redirect.add makes (`redirect.duplicate`, `redirect.loop`, `redirect.hidesPage`, `redirect.invalid`).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "redirect".
 
 | Input | Type | Required | Says |
@@ -200,7 +200,7 @@ Example input:
 
 Remove the redirect from source `from` (a trailing slash ignored). Refused with `redirect.unknown`.
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "redirect".
 
 | Input | Type | Required | Says |

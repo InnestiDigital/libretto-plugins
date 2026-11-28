@@ -10,7 +10,7 @@ Collections (their key, label and fields) and their items, one at a time or impo
 
 Add a collection to the site: its key (what repeats and dynamic pages name), its label and its fields, with no items yet. Add or change fields later with collection.setField and items with item.create or item.import. Refused: `collection.exists` (the id or the key is taken), `collection.field` (a field key listed twice, or a reference field naming a collection the site does not have).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Example input:
 
 Rename a collection (its label or its key), or name the field that titles each item and the one its address is made from. titleField and slugField name a field of the collection; null takes the choice off. Fields left out stay as they are. Refused: `collection.unknown`, `collection.exists` (another collection has the key), `collection.inUse` (a new key while a repeat, a dynamic page or another collection's reference field reads the old one; detail.readers names them), `collection.field` (titleField or slugField names no field of it).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Example input:
 
 Remove a collection that has no items and that nothing reads. Refused: `collection.unknown`, `collection.notEmpty` (it still has items: remove them with item.remove first), `collection.inUse` (a repeat, a dynamic page or another collection's reference field reads it; detail.readers names them).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Example input:
 
 Add one field to a collection, or change one: its type, whether it holds one value per language, its label, whether an item must give it, a list's columns or its place among the fields. A field with a key the collection has is changed, else added. A reference names its target collection (by key) and multiple, a select its options, a list its columns (fields). What the field stores beside what the op says (its help; its label, required and columns when not said) and the other fields stay as they are. Refused: `collection.unknown`, `collection.field` (over 200 fields, or a reference to a collection the site does not have), `item.value` (a reference or select changed so a value an item holds no longer fits: change those items with item.set first).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Example inputs:
 
 Remove one field from a collection; items keep the values they hold for it, unread, so putting the field back shows them again. The other fields stay as they are; a template that shows the field shows nothing there. Refused: `collection.unknown`, `collection.field` (no such field), `collection.inUse` (a repeat filters, sorts or picks by it; detail.readers names them).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -131,7 +131,7 @@ Example input:
 
 Add one item to a collection: its slug, its values by field, its status (draft unless said) and its place (last unless said). For many items at once send item.import. A value for a field the collection does not have is kept, unread. Refused: `collection.unknown`, `item.exists` (the id is taken), `item.slug` (another item has the slug), `item.value` (a value that does not fit its field: its type, a select's options, a reference's target items).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "event", "entry".
 
 | Input | Type | Required | Says |
@@ -153,7 +153,7 @@ Example input:
 
 Change one item: some of its values (null clears one), its slug, its status (draft or published) or its place in the collection. Values and fields left out stay as they are. Refused: `collection.unknown`, `item.unknown`, `item.field` (a value for a field the collection does not have: add it with collection.setField), `item.value` (a value that does not fit its field), `item.slug` (another item has the slug).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "event", "entry".
 
 | Input | Type | Required | Says |
@@ -178,7 +178,7 @@ Example inputs:
 
 Remove one item from a collection. Refused: `collection.unknown`, `item.unknown`, `item.referenced` (another item references it; detail.referrers names them: clear those references with item.set first).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -211,9 +211,9 @@ Example input:
 
 ## item.import
 
-Add many items to a collection in one step, all of them or none (a file's rows, at most 500). Each row: a new id, its slug, status (draft unless said) and values by field; the rows go after the items there, in order. Each row is checked as item.create checks one, and a value for a field the collection does not have is refused (`item.field`). Refused: `collection.unknown`, `item.exists`, `item.slug` (a slug taken, by an item or an earlier row), `item.value`, `item.field`; each refusal names its row (detail.row, from 1).
+Add many items to a collection in one step, all of them or none (a file's rows, at most 500: turn the file's rows into items yourself, a new id per row, a localized value as { <language>: <text> }). Each row: a new id, its slug, status (draft unless said) and values by field; the rows go after the items there, in order. Each row is checked as item.create checks one, and a value for a field the collection does not have is refused (`item.field`). Refused: `collection.unknown`, `item.exists`, `item.slug` (a slug taken, by an item or an earlier row, named), `item.value`, `item.field`, every bad cell in one refusal (its message names the first; its `rows` lists every one as { row, code, message }, rows from 1). A row without a value in the main language for a required field lands with a warning finding (`item.required`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "event", "entry", "csv", "spreadsheet", "import".
 
 | Input | Type | Required | Says |
@@ -231,7 +231,7 @@ Example input:
 
 Bring one item back as an earlier step left it: its record (slug, status, values) whole, in one step. Its place among the items stays as the draft has it. Use it for an item that is still in the draft; a removed item comes back through the undo of its removal. Refused: `collection.unknown`, `item.unknown` (the item is not in the draft), `item.revertMissing` (detail: missing field or item, and their names) when the record holds a value for a field the collection no longer has, or a reference names an item that is gone.
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "bring", "recover".
 
 | Input | Type | Required | Says |

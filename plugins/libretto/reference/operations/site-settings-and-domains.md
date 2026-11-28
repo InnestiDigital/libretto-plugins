@@ -10,8 +10,8 @@ The site's languages, search defaults, general values, not-found page and integr
 
 Set the site's consent categories, the outside scripts each holds and the banner that asks visitors for them, whole; null clears them. A script loads from an https address only, configured by `data-*` attributes; a script of an asked category runs only once the visitor grants it, one of a `required` category always. A site that asks for any category holds the banner. Refused with `invalid_input` when the record breaks its own rules (a category or a script listed twice, a script in a category the site lacks, no banner for an asked category).
 
-- **op**; class `integrations` (Administrator); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "analytics", "cookie".
+- **op**; class `integrations` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "analytics", "cookie", "consent", "privacy", "gdpr".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Example input:
 
 Set the site's languages and, per language, the languages it reads before the main one when a text is missing. The main language is the one the texts are stored in and does not change here: send it as it is (site.setMainLocale makes another language the main one, its texts with it). A language dropped while pages hold its translations keeps them and reports `l10n.orphan`. Refused with `site.locales` (a changed main language, the main language missing from the list, a language twice, a fallback that is no site language, the main language or itself).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "translate", "language".
 
 | Input | Type | Required | Says |
@@ -49,7 +49,7 @@ Example inputs:
 
 Make another of the site's languages its main one, in one step everywhere a text lives. Its translations become the site's own texts and the old main language becomes a translation, its words kept; a text it had no translation of keeps the old main language's words. Its addresses lose their language prefix and the old main language's take one; old addresses answer with a redirect. Dry-run it first and tell the person what it answers: output { was: the old main language, missing: how many texts kept the old words, places: where (kind, id, name, count) }. Refused: `site.mainLocale` (already the main language, or not one of the site's languages: add it with site.setLocales first).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "translate", "language".
 
 | Input | Type | Required | Says |
@@ -82,7 +82,7 @@ Example input:
 
 Set the site's search defaults whole: the title template every page title goes in, and the description, social image and noindex of the pages that set none. Pages never copy them, so a change reaches every page at once. The object replaces the stored one (send every field you keep); null clears them all. Refused with `head.image` when the social image is no raster image of the media library.
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "seo", "share", "sharing".
 
 | Input | Type | Required | Says |
@@ -99,7 +99,7 @@ Example input:
 
 Name the page a visitor sees, with status 404, at an address no page answers: one page, and optionally another per language. Null goes back to the built-in page. Refused with `notFound.page` (no such page, a page with no tree, or the home page) and `notFound.locale` (a language the site does not have).
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -116,21 +116,22 @@ Example inputs:
 
 ## settings.setGeneral
 
-Set or clear the site values pages show (its name, tagline, company name, support e-mail and legal line) and its pictures (its icon and the logo search engines show). A field given is set, null clears it, a field left out is kept. Refused with `settings.picture` when a picture's media id is not in the media library or is no image or SVG.
+Set or clear the site values pages show (its name, tagline, company name, support e-mail and legal line) and its pictures (its icon and the logo search engines show). A field given is set, null clears it, a field left out is kept. The name, tagline, company name and legal line may differ by language: `locale` writes the texts given as that language's (absent: the main language's), the others kept; a visitor reads their language's, else the main one. Refused with `settings.picture` when a picture's media id is not in the media library or is no image or SVG, and `settings.locale` for a language the site lacks or a value one for every language (the e-mail, the pictures) sent with a locale.
 
-- **op**; class `settings` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "brand", "logo", "favicon", "site".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `general` | object | yes |  |
-| `general` › `siteName` | string (min 1, max 120) \| null |  | The site's name: what headers, footers and page titles show; null clears it. |
-| `general` › `siteDescription` | string (min 1, max 300) \| null |  | The site's tagline; null clears it. |
-| `general` › `companyName` | string (min 1, max 200) \| null |  | The company behind the site, as footers and legal lines show it; null clears it. |
-| `general` › `supportEmail` | string \| null |  | The e-mail address pages show for contact; null clears it. |
-| `general` › `legalLine` | string (min 1, max 500) \| null |  | The legal line a footer shows (company number, VAT); null clears it. |
+| `general` › `siteName` | string (min 1, max 120) \| Record<string, string (min 1, max 120)> \| null |  | The site's name: what headers, footers and page titles show, in `locale`; null clears it. |
+| `general` › `siteDescription` | string (min 1, max 300) \| Record<string, string (min 1, max 300)> \| null |  | The site's tagline, in `locale`; null clears it. |
+| `general` › `companyName` | string (min 1, max 200) \| Record<string, string (min 1, max 200)> \| null |  | The company behind the site, as footers and legal lines show it, in `locale`; null clears it. |
+| `general` › `supportEmail` | string \| null |  | The e-mail address pages show for contact, one for every language; null clears it. |
+| `general` › `legalLine` | string (min 1, max 500) \| Record<string, string (min 1, max 500)> \| null |  | The legal line a footer shows (company number, VAT), in `locale`; null clears it. |
 | `general` › `favicon` | uuid \| string (max 2048) \| null |  | The site's icon (browser tab, phone home screen): a media id of an image or an SVG, or a file URL; null clears it. |
 | `general` › `organizationLogo` | uuid \| string (max 2048) \| null |  | The logo search engines show for the site (absent: the icon): a media id of an image or an SVG, or a file URL; null clears it. |
+| `locale` | string (min 2, max 35) |  | The language the texts given are in (siteName, siteDescription, companyName, legalLine): one of the site's; absent: the main language. Each is written as that language's text, the other languages' kept; null clears that language's alone. The e-mail and the pictures are one for every language: send them without `locale`. |
 
 Example inputs:
 
@@ -140,12 +141,15 @@ Example inputs:
 ```json
 {"general":{"legalLine":null}}
 ```
+```json
+{"general":{"siteDescription":"Architecture and landscape in Rome"},"locale":"en"}
+```
 
 ## domain.list
 
 Read the site's addresses, as Settings › Domains lists them: each with its state, its DNS record to set and its certificate.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "domain", "address".
 - Input: `{}`.
 
@@ -157,9 +161,9 @@ Example input:
 
 ## domain.add
 
-Connect a hostname to the site; it waits for its DNS record (read it with domain.list) and its certificate, checked with domain.verify. It cannot be dry-run. Alone in a batch; base revisions are read by the door.
+Connect a hostname to the site; it waits for its DNS record (read it with domain.list) and its certificate, checked with domain.verify. It cannot be dry-run. A name under the platform's domain, or the www of a pair once it works, becomes the primary address by itself, the Libretto address leading to it: domain.primary with the Libretto address's id (domain.list) makes the Libretto address the primary again. Alone in a batch.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; **cannot be dry-run**; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable.
 - Found by the plain words: "domain".
 
 | Input | Type | Required |
@@ -175,9 +179,9 @@ Example input:
 
 ## domain.verify
 
-Check a connected domain again: its DNS record, hostname and certificate. It cannot be dry-run. Alone in a batch; base revisions are read by the door.
+Check a connected domain again: its DNS record, hostname and certificate. It cannot be dry-run. Alone in a batch.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; **cannot be dry-run**; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable.
 - Found by the plain words: "domain".
 
 | Input | Type | Required |
@@ -192,9 +196,9 @@ Example input:
 
 ## domain.primary
 
-Make an active domain the site's main address, the one its other addresses redirect to. Alone in a batch; base revisions are read by the door.
+Make an active domain the site's main address, the one its other addresses redirect to. Alone in a batch.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "domain".
 
 | Input | Type | Required |
@@ -209,9 +213,9 @@ Example input:
 
 ## domain.delete
 
-Disconnect a domain, with confirmed ["destructive"]; the platform address cannot go. It cannot be dry-run. Alone in a batch; base revisions are read by the door.
+Disconnect a domain, with confirmed ["destructive"]; the platform address cannot go. It cannot be dry-run. Alone in a batch.
 
-- **door**, alone in its batch; class `platform` (Administrator); needs `"confirmed": ["destructive"]`; **cannot be dry-run**; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); needs `"confirmed": ["destructive"]`; **cannot be dry-run**; not undoable.
 - Found by the plain words: "domain".
 
 | Input | Type | Required |
@@ -227,9 +231,9 @@ Example input:
 
 ## site.update
 
-Rename the site, change its address (slug) or mount it under another site of its workspace (parentSiteId, mountPath). Dry-run it first. Alone in a batch; base revisions are read by the door.
+Rename the site, change its address (slug) or mount it under another site of its workspace (parentSiteId, mountPath). Dry-run it first. Alone in a batch.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; dry_run_ops judges it; not undoable.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable.
 - Found by the plain words: "address", "slug", "site".
 
 | Input | Type | Required |
@@ -247,9 +251,9 @@ Example input:
 
 ## site.create
 
-Create a new site in the workspace of this token's site, as New site in the admin does: a core site started from a blueprint (`blueprintId`, default `blank`), in the blueprint's languages with `defaultLocale` as its main language when the blueprint's core form is written in it. `slug` names its address (lowercase letters, digits and single hyphens). Run it alone in a batch; it cannot be dry-run and is not undoable (a person deletes a site in the admin). Answers `{ created: { id, slug, name, blueprintId, programId, engine, locales, defaultLocale }, next }`. A workspace token reaches the new site on its next request: call site_context, then name its siteId; a token of other sites does not reach it.
+Create a new site in the workspace of this token's site, as New site in the admin does: a core site started from a blueprint (`blueprintId`, default `blank`), in the blueprint's languages with `defaultLocale` as its main language when the blueprint's core form is written in it. `slug` names its address (lowercase letters, digits and single hyphens). Run it alone in a batch; it cannot be dry-run and is not undoable (a person deletes a site in the admin). Answers `{ created: { id, slug, name, blueprintId, workspaceId, engine, locales, defaultLocale }, next }`. A workspace token reaches the new site on its next request: call site_context, then name its siteId; a token of other sites does not reach it.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; **cannot be dry-run**; not undoable; limit: 10 sites an hour per token, created and copied together.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable; limit: 10 sites an hour per token, created and copied together.
 - Found by the plain words: "site".
 
 | Input | Type | Required |
@@ -269,12 +273,12 @@ Example input:
 
 Copy this site into a new site of its workspace, as Duplicate on the websites list does: the draft as it is now, with its media and font files, under a new `name` and address (`slug`: lowercase letters, digits and single hyphens). Its members, domains, form messages, versions and history are not copied; the copy is published once, as made. Run it alone in a batch; it cannot be dry-run and is not undoable (a person deletes a site in the admin). Answers `{ created: { id, slug, name, … }, next }`; a workspace token reaches the copy on its next request.
 
-- **door**, alone in its batch; class `platform` (Administrator); no confirmation; **cannot be dry-run**; not undoable; limit: 10 sites an hour per token, created and copied together.
+- **door**, alone in its batch; class `platform` (Administrator, Workspace owner); no confirmation; **cannot be dry-run**; not undoable; limit: 10 sites an hour per token, created and copied together.
 - Found by the plain words: "site".
 
 | Input | Type | Required |
 |---|---|---|
-| `name` | string (min 1, max 255) | yes |
+| `name` | string (min 1, max 120) | yes |
 | `slug` | string (min 1, max 100) | yes |
 
 Example input:

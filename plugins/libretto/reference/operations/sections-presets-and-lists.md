@@ -10,7 +10,7 @@ Whole sections of a page, the saved presets a person inserts, the items of a com
 
 Insert a repeat: a part drawn once for each item of its source (a collection's items, the site's pages, a menu), as child `index` of a parent. Use it to list a collection on a page: the template's parts read each item with `{ $item: '<field>' }` or `{ $bind: 'item.<field>' }`. To turn a part that exists into a repeat, tree.remove it and repeat.insert its nodes as the template at its place, in one batch. Refusals: `duplicate_id`, `orphan_node`, `invalid_node`, `invalid_input` (a template choice naming none of the template's roots); the validator's `collection.known` (no such collection), `repeat.caps`, `bind.context`.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Example input:
 
 Replace where a repeat's items come from: another collection, a filter or a sort, how many (`limit`), the site's pages or a menu. On a list of records, keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). Refused for a node that is not a repeat (`invalid_input`); the validator checks the collection and its fields (`collection.known`, `repeat.caps`).
 
-- **op**; class `content` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Example inputs:
 
 Set or remove one named subset of a repeat's items: chosen cells, the points nearest a place, a sample, a rectangle, the items whose field holds a value (`where`), and their combinations (`not`, `and`, `or`). A style (`sub:<name>` scope) or a track (`target.subset`) names it to treat those items apart. null removes it. Refused for a node that is not a repeat (`invalid_input`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Example input:
 
 Set or clear one of the site's presets whole: a saved part a person inserts copies of. Prefer preset.save, which saves a part as it stands on a page; send this to build a preset from nodes of your own, or `preset: null` to clear one. A preset holds the part's nodes from `part.root`, their translations, whether it is a section and the header or footer region it was the bar of. A page keeps the copy it inserted. Refused: `duplicate_key` (the key holds a preset of another kind, a starting motion), `orphan_node` and `invalid_input` (a node that does not hang from the root).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -98,9 +98,9 @@ Example inputs:
 
 ## preset.save
 
-Save a part of a page or of a definition (a header's bar) as one of the site's presets, as it stands now. Part `node` of `at` is kept whole under `key` with its translations (`l10n: false` leaves them out); a later edit of the page does not change the preset, and a key already used is replaced. A section of its page becomes a section preset, the bar of a header or footer a bar that can take another bar's place, anything else a part that goes inside a section. Refused: `duplicate_key` (the key holds a preset of another kind), `op_target` (no such part, or the tree's root).
+Save a part of a page or of a definition (a header's bar) as one of the site's presets, as it stands now. Part `node` of `at` is kept whole under `key` with its translations (`l10n: false` leaves them out); a later edit of the page does not change the preset, and a key already used is replaced. A section of its page becomes a section preset, the bar of a header or footer a bar that can take another bar's place, anything else a part that goes inside a section. Saved from a page, it keeps where it came from (`origin`): a copy it inserts that reads as that part still reads there keeps its contrast state, a text over its own picture included. Refused: `duplicate_key` (the key holds a preset of another kind), `op_target` (no such part, or the tree's root).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Example inputs:
 
 Give one of the site's presets another label and description (absent: none). The pages that inserted a copy are not changed. Refused: `op_target` (no saved part under the key).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -142,7 +142,7 @@ Example input:
 
 Take one of the site's presets out of its library; the pages that inserted a copy keep it. Refused: `op_target` (no saved part under the key).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -156,9 +156,9 @@ Example input:
 
 ## preset.insert
 
-Place a copy of one of the site's presets on a page or in a definition, under fresh ids: as child `index` of `parent`, or right before node `before`. The copy's root takes the preset's label as its name; `menus` names a node whose menus the copy shows, in order. To replace a header or footer bar, send preset.insert with `before` and `menus` both naming the old bar, then tree.remove of the bar, inside one component.edit of the region's definition. A whole section from a component is section.insert. Refused: `op_target` (no saved part under the key, a `before` with no parent, no such `menus` node), and what tree.insert refuses (`not_a_parent`, `duplicate_id`). Output: { root } of the copy.
+Place a copy of one of the site's presets on a page or in a definition, under fresh ids: as child `index` of `parent`, or right before node `before`. The copy's root takes the preset's label as its name; `menus` names a node whose menus the copy shows, in order. A text over its own picture that reads as the part still reads where it was saved keeps its state there (still to check, or accepted); when that part is gone or reads otherwise it is refused as a new one (`contrast.unverifiable`). To replace a header or footer bar, send preset.insert with `before` and `menus` both naming the old bar, then tree.remove of the bar, inside one component.edit of the region's definition. A part preset (one not saved as a section) goes inside a section: name the section's node as `parent`; placed among the page's sections it sits outside any section's frame, and the answer warns (`preset.part_among_sections`). A whole section from a component is section.insert. Refused: `op_target` (no saved part under the key, a `before` with no parent, no such `menus` node), and what tree.insert refuses (`not_a_parent`, `duplicate_id`). Output: { root } of the copy.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "section".
 
 | Input | Type | Required | Says |
@@ -183,7 +183,7 @@ Example inputs:
 
 Add a section to a page: a new instance of a section component of the site, or a copy of a section of a page. It goes after section `after` or before section `before` (neither: at the end). From a component it shows its defaults and the values `source.props` gives; a copy from a page brings the motion wholly inside it (`motion: false`: none) and names motion it cannot bring in a `motion.left_behind` finding. A kind the site has not used yet is section.addKind, a saved part preset.insert. Refused: `section.not_a_section`, `section.component` (not a section component), `section.layout`, `unknown_component`, `section.no_holder`, `instance.required_prop` (a required prop left out). Output: { root } of the new section.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "section".
 
 | Input | Type | Required | Says |
@@ -209,7 +209,7 @@ Example inputs:
 
 Move a section of a page to another place among its sections, with everything it holds. It goes right after section `after` or right before section `before`; with neither, to the end of the page. Only whole sections move this way: a part inside a section moves with tree.move. Refused: `section.not_a_section` (`node`, `after` or `before` is not a section; for a part inside one, the refusal names that section), `invalid_input` (beside itself), `op_target` (no such node), `section.no_holder`.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "section", "reorder".
 
 | Input | Type | Required | Says |
@@ -231,7 +231,7 @@ Example input:
 
 Remove a section of a page with everything it holds, its translations and the motion wholly inside it, with the waits on that motion. `motion: false` leaves the motion, `waits: false` the waits. A part inside a section goes with tree.remove. Refused: `section.not_a_section`, `op_target` (no such node), `lock.removed` (a locked section: tree.set_locked unlocks it), `motion.starts_from_wait` (a timeline that stays starts from a wait it would take). Output: { took: { timelines, states, locks } } of the motion it took (`locks`: the gates that held the page's scroll), else null.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "section".
 
 | Input | Type | Required | Says |
@@ -253,7 +253,7 @@ Example input:
 
 Say which node of a page holds its sections: its children are the page's sections, what the section ops move, copy and remove. `node` is a frame, group or vector of the page; no `node` takes the statement off, and the page is read by its shape. A new page states its root, and a section op states the holder on an older page that states none, so this is rarely needed. Refused: `unknown_page` (`at` is a definition), `op_target` (no such node).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -271,7 +271,7 @@ Example input:
 
 Add a section of one of the kinds every site can add to a page, though its design system has none: text-and-picture, questions-and-answers, contact-form, banner, gallery or cards. It goes right after section `after`, right before section `before`, else at the end. The first time, its definition `kind.<kind>` joins the design system in the site's tokens (a contact form also adds a form when the site has none); after that section.insert of `kind.<kind>` adds another. A list kind starts with a few items in the site's language. Refused: `section.not_a_section`, `section.no_holder`. Findings: `kind.colours`, a colour pair of the site the kind could not use. Output: { root } of the new section.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "section".
 
 | Input | Type | Required | Says |
@@ -296,7 +296,7 @@ Example inputs:
 
 Add an item to a list of a component instance (a carousel's slides, a list's items, a grid's cards): slot `slot` of instance `node`, at `index` (absent: at the end). The item is a copy of one of the slot's items (`source.copy`, under fresh ids, with its translations, not its motion), or nodes of its own (`source.root` and `source.nodes`). Use it rather than instance.fillSlot, which replaces a slot's whole content. Refused: `slot.full` (the slot holds its most items), `slot.not_a_list`, `slot.unknown`, `slot.no_item` (the item to copy is not in the slot), `duplicate_id`, `orphan_node`, `invalid_input` (an index past the end). Output: { root } of the new item.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "carousel", "slide", "card".
 
 | Input | Type | Required | Says |
@@ -320,7 +320,7 @@ Example inputs:
 
 Move an item of a component instance's list to another place among the slot's items, with everything it holds. `index` is the place it takes, from 0, counted among the items. Refused: `slot.no_item` (not an item of the slot), `slot.not_a_list`, `slot.unknown`, `invalid_input` (an index past the last item).
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "carousel", "slide", "card", "reorder".
 
 | Input | Type | Required | Says |
@@ -341,7 +341,7 @@ Example input:
 
 Remove an item from a component instance's list with everything it holds, its translations and the motion wholly inside it, with the waits on that motion (a gate that opens when one of its timelines ends). `motion: false` leaves that motion, `waits: false` the waits. Refused: `slot.at_least` (the slot would hold fewer than its least items), `motion.starts_from_wait` (a timeline that stays starts from a wait it would take), `slot.no_item`, `slot.not_a_list`, `slot.unknown`. Output: { took: { timelines, states, locks } } of the motion it took, else null.
 
-- **op**; class `sections` (Content author, Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `sections` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "carousel", "slide", "card".
 
 | Input | Type | Required | Says |

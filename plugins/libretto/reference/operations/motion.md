@@ -8,16 +8,18 @@ A page's timelines and their tracks and triggers, the page states visitors' acti
 
 ## timeline.create
 
-Add a timeline to a page: what moves, what starts it, how long it lasts and how it eases. Each track animates one node's CSS property through keyframes; the trigger is the page loading, a delay, a node coming into view, a scroll range, a click or hover, or a state. `reducedMotion` says what a visitor who asks for less motion sees, `print` what a printed page shows; `recipe` records the saved motion and knob values it was built from. Refusals: `duplicate_key` (the id is taken), `unknown_page`; the validator's `timeline.targets` (a track or trigger naming no node of the page) and its motion rules.
+Add a timeline to a page: what moves, what starts it, how long it lasts and how it eases. Each track animates one node's CSS property through keyframes; the trigger is the page loading, a delay, a node coming into view, a scroll range, a click or hover, or a state. `reducedMotion` says what a visitor who asks for less motion sees, `print` what a printed page shows; `recipe` records the saved motion and knob values it was built from. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refusals: `duplicate_key` (the id is taken), `unknown_page`, `unknown_component`; the validator's `timeline.targets` (a track or trigger naming no node of the page) and its motion rules.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "animate", "animation", "motion".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `id` | string | yes | The timeline's id on the page: a letter, then letters, digits and `-`. |
-| `timeline` | { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …> }… (the whole schema: discover_operations with names) | yes | `trigger` (`{ kind: 'view', node, threshold }`, `{ kind: 'load' }`, `{ kind: 'time', after }`, `{ kind: 'scroll', range: ['0px', '100vh'] }`, `{ kind: 'event', on: 'click', node }`, `{ kind: 'state', source, equals }`), `tracks` (each `{ id, target: <node id>, property, keyframes: [{ at: 0, value }, { at: 1, value }] }`), `duration` in ms, `easing`, `iterations`, `reducedMotion` (end, start, fade, steps, scrub, skip), `print` (end, start). |
+| `timeline` | { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>, … (the whole schema: discover_operations with names) | yes | `trigger` (`{ kind: 'view', node, threshold }`, `{ kind: 'load' }`, `{ kind: 'time', after }`, `{ kind: 'scroll', range: ['0px', '100vh'] }`, `{ kind: 'event', on: 'click', node }`, `{ kind: 'state', source, equals }`), `tracks` (each `{ id, target: <node id>, property, keyframes: [{ at: 0, value }, { at: 1, value }] }`), `duration` in ms, `easing`, `iterations`, `reducedMotion` (end, start, fade, steps, scrub, skip), `print` (end, start). |
 
 Example input:
 
@@ -27,13 +29,15 @@ Example input:
 
 ## timeline.delete
 
-Remove a timeline from a page; the nodes it moved stay as they are. Refused when the page has no such timeline (`op_target`).
+Remove a timeline from a page; the nodes it moved stay as they are. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refused when the page has no such timeline (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `id` | string | yes |  |
 
 Example input:
@@ -44,32 +48,39 @@ Example input:
 
 ## timeline.setTrigger
 
-Replace what starts a page timeline: the page loading, a delay, a node coming into view, a scroll range, a click, hover or focus on a node, the pointer, a state's value, a page change. Refusals: `op_target` (no such timeline), `invalid_input`; the validator's `timeline.targets` (a node the page lacks).
+Replace what starts a page timeline: the page loading, a delay, a node coming into view, a scroll range, a click, hover or focus on a node, the pointer, a state's value, a page change. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refusals: `op_target` (no such timeline), `invalid_input`; the validator's `timeline.targets` (a node the page lacks).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "animate", "animation", "motion".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `id` | string | yes |  |
-| `trigger` | { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Record<string, …>)[] \| Record<string, string \| number \| boolean \| null \| …[] \| Record<string, …>> } \| { kind: "scroll", range: [string \| string (… (the whole schema: discover_operations with names) | yes |  |
+| `trigger` | { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Record<string, …>)[] \| Record<string, string \| number \| boolean \| null \| …[] \| Record<string, …>>, reverse?: true } \| { kind: "scroll", range: [s… (the whole schema: discover_operations with names) | yes |  |
 
-Example input:
+Example inputs:
 
 ```json
 {"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","id":"reveal-title","trigger":{"kind":"event","on":"click","node":"btn00001"}}
 ```
+```json
+{"at":{"component":"region.header"},"id":"menu-links","trigger":{"kind":"state","source":"menu","equals":"open","reverse":true}}
+```
 
 ## timeline.setLabel
 
-Set or clear the name a person reads in the motion editor for a page timeline, or for one of its tracks (`track`). null clears it. Refused for a timeline or a track the page lacks (`op_target`).
+Set or clear the name a person reads in the motion editor for a page timeline, or for one of its tracks (`track`). null clears it. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refused for a timeline or a track the page lacks (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `id` | string | yes |  |
 | `track` | string |  | A track's id: name that track instead of the timeline. |
 | `label` | string (min 1, max 80) \| null | yes |  |
@@ -85,14 +96,16 @@ Example inputs:
 
 ## track.add
 
-Add a track to a page timeline: one node's CSS property animated through keyframes, at `index` among the tracks (absent: last). Refusals: `duplicate_key` (the track id is taken), `op_target` (no such timeline); the validator's `timeline.targets`.
+Add a track to a page timeline: one node's CSS property animated through keyframes, at `index` among the tracks (absent: last). In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refusals: `duplicate_key` (the track id is taken), `op_target` (no such timeline); the validator's `timeline.targets`. The contrast gate reads a text at each keyframe: a `filter` or a blend on a text cannot be measured (`contrast.unverifiable`), so move a text with `transform` or `translate`.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "animate", "animation", "motion".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `timeline` | string | yes | The timeline's id. |
 | `index` | integer ≥0 |  |  |
 | `track` | { id: string, label?: string (min 1, max 80), target: string \| string \| { node: string, subset?: string, split?: "words" \| "chars" \| "lines", children?: true }, property: string \| "text" \| "draw", keyframes?: ({ at: number ≥0 ≤1, value: string (max 4000) \| number \| { $token: string } \| { $cell: string } \| { $prop: … } … (the whole schema: discover_operations with names) | yes |  |
@@ -100,36 +113,40 @@ Add a track to a page timeline: one node's CSS property animated through keyfram
 Example input:
 
 ```json
-{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","timeline":"reveal-title","track":{"id":"blur","target":"title001","property":"filter","keyframes":[{"at":0,"value":"blur(6px)"},{"at":1,"value":"blur(0px)"}]}}
+{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","timeline":"reveal-title","track":{"id":"rise","target":"title001","property":"transform","keyframes":[{"at":0,"value":"translateY(24px)"},{"at":1,"value":"translateY(0px)"}]}}
 ```
 
 ## track.remove
 
-Remove a track from a page timeline. Refused for a timeline or a track the page lacks (`op_target`).
+Remove a track from a page timeline. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refused for a timeline or a track the page lacks (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `timeline` | string | yes |  |
 | `track` | string | yes | The track's id. |
 
 Example input:
 
 ```json
-{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","timeline":"reveal-title","track":"blur"}
+{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","timeline":"reveal-title","track":"rise"}
 ```
 
 ## track.setKeyframes
 
-Replace a track's keyframes, and the keyframes it plays from a breakpoint up (`scope`); null clears either. A keyframe is `{ at, value, easing? }`, `at` from 0 (the start) to 1 (the end). Refused for a timeline or a track the page lacks (`op_target`); the validator checks each value against the property.
+Replace a track's keyframes, and the keyframes it plays from a breakpoint up (`scope`); null clears either. A keyframe is `{ at, value, easing? }`, `at` from 0 (the start) to 1 (the end). In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refused for a timeline or a track the page lacks (`op_target`); the validator checks each value against the property.
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `timeline` | string | yes |  |
 | `track` | string | yes | The track's id. |
 | `keyframes` | ({ at: number ≥0 ≤1, value: string (max 4000) \| number \| { $token: string } \| { $cell: string } \| { $prop: … } \| { $item: … } \| { $state: … } \| { $bind: string (max 80), template?: string (min 1, max 80), fallback?: string (max 200), pair?: { foreground: …, background: …, theme?: … } } \| { $switch: { on: …, cases: …, d… (the whole schema: discover_operations with names) | yes |  |
@@ -143,13 +160,15 @@ Example input:
 
 ## track.setSchedule
 
-Set or clear a track's random schedule: its property flips between two values at random moments, like a sign that flickers. Each wait is drawn between a `min` and a `max` in ms (`firstAt`, `on`, `off`), `seed` fixing the draw; null clears it. Refused for a timeline or a track the page lacks (`op_target`).
+Set or clear a track's random schedule: its property flips between two values at random moments, like a sign that flickers. Each wait is drawn between a `min` and a `max` in ms (`firstAt`, `on`, `off`), `seed` fixing the draw; null clears it. In the header, the footer or a layout, carried inside component.edit, it names the definition (`at: { component }`) instead of the page. Refused for a timeline or a track the page lacks (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
+| `pageId` | uuid |  | The page's id, as the site read lists its pages. |
+| `at` | object |  | Instead of `pageId`, inside component.edit: the definition whose timelines it changes (`region.header`, `region.footer`, `layout.default`). |
+| `at` › `component` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
 | `timeline` | string | yes |  |
 | `track` | string | yes | The track's id. |
 | `schedule` | { kind: "toggle", values: [string (max 4000) \| number \| { $token: string } \| { $cell: string } \| { $prop: … } \| { $item: … } \| { $state: … } \| { $bind: string (max 80), template?: string (min 1, max 80), fallback?: string (max 200), pair?: { foreground: …, background: …, theme?: … } } \| { $switch: { on: …, cases: …, de… (the whole schema: discover_operations with names) | yes |  |
@@ -164,7 +183,7 @@ Example input:
 
 Define or replace a page state: a named value a visitor's action sets, that styles and timelines read. Its source says what sets it: a disclosure (a button that opens and closes a panel, an accordion), a choice, a form input, a gate, the scroll direction, a node scrolling past, hover intent, the pointer's place. Styles read it in a `pg:<state>=<value>` scope, timelines with a `state` trigger. The validator checks the nodes it names and its rules (`state.disclosure`, `state.choice`, `state.gate-lock`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -182,7 +201,7 @@ Example input:
 
 Remove a page state; take off the styles and timelines that read it first. Refused when the page has no such state (`op_target`).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -199,7 +218,7 @@ Example input:
 
 Save one of the site's own starting motions under `key`, replacing the site's one of that key. A starting motion is a timeline without its part whose values may read its knobs (sliders, choices or texts a person sets when adding it); the Motion screen lists the site's first, in place of a platform one of the same key, and a timeline made from it keeps `recipe: { key, knobs }`. Refused: `duplicate_key` (the key holds a preset of another kind, a saved part).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "animate", "animation", "motion".
 
 | Input | Type | Required | Says |
@@ -222,7 +241,7 @@ Example input:
 
 Remove one of the site's own starting motions; the timelines made from it keep their tracks, and their knobs no longer rebuild them. Refused: `op_target` (no starting motion of the site under the key).
 
-- **op**; class `structure` (Designer, Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|

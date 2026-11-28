@@ -10,7 +10,7 @@ The formats a canvas page is drawn in and the output profiles of its images and 
 
 Add a format to the site: a box a canvas page is drawn in, in one unit, with optional margins, safe insets, bleed and its own output profile. A canvas lists the formats it is drawn in with surface.set. Refused: `format.exists` (the key is taken: format.update changes it), `format.profile` (its profile is not one of the site's: outputProfile.create adds it).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Example inputs:
 
 Replace a format of the site whole; the canvases drawn in it keep it and are drawn in its new box. Refused: `format.unknown` (no such format), `format.profile` (its profile is not one of the site's).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Example input:
 
 Remove a format of the site. Refused: `format.inUse` (a canvas lists it, or a component's style has a fmt: scope for it: the refusal names them), `format.unknown` (no such format).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Example input:
 
 Add an output profile to the site: how an image or a print output of a canvas is made. An image profile gives the file type and its scale or ppi; a print profile is PDF/X-4, with its printing condition and what a colour without an ink does (`refuse` or `convert`). Refused: `outputProfile.exists` (the key is taken: outputProfile.update changes it).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Example inputs:
 
 Replace an output profile of the site whole; the canvases and formats that take it keep it. Refused: `outputProfile.unknown` (no such profile).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Example input:
 
 Remove an output profile of the site. Refused: `outputProfile.inUse` (a canvas builds an output with it, or a format takes it as its own: the refusal names them), `outputProfile.unknown` (no such profile).
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Example input:
 
 Set a canvas page's surface whole: the formats it is drawn in, its master format and the outputs built when the site is published. The master is the format its base styles are written for; the others override them in fmt:<key> scopes. Each output is a format and an output profile. Refused: `surface.canvas` (the page is not a canvas), `surface.formats` (a format or profile the site does not have), `scope.format` (a format dropped while the canvas still styles it), `unknown_page`. Findings: `output.ink`, a warning for each colour it paints with no print ink when one of its outputs prints.
 
-- **op**; class `design` (Administrator); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Example input:
 
 Read the print findings of a canvas: each colour it paints that has no ink in a print profile of its outputs. `output.ink` is an error where the profile refuses such a colour (that print is not made) and a warning where it converts it. `format` narrows it to one of the canvas's formats; `profile` asks about a profile of the site the canvas does not build yet. A read: it changes nothing. Refused: `output.notCanvas`, `output.format` (the canvas is not drawn in that format), `outputProfile.unknown`, `unknown_page`. Output: { findings }.
 
-- **read op**; class `content` (Content author, Designer, Administrator); cannot be dry-run; not undoable.
+- **read op**; class `content` (Content author, Designer, Administrator, Workspace owner); cannot be dry-run; not undoable.
 
 | Input | Type | Required | Says |
 |---|---|---|---|

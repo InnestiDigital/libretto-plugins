@@ -114,8 +114,9 @@ Nell'admin, **Account › Agenti**: nel menu «…» del token scegli **Revoca**
 
 ### Limiti
 
-- Funziona con Claude Code. Claude Desktop e claude.ai richiedono un connettore con login OAuth, che Libretto non offre ancora.
+- Questo plugin è per Claude Code (include il server locale `libretto-files`). Su Claude Desktop e claude.ai puoi collegare Libretto direttamente come connettore MCP remoto con login OAuth 2.1 puntando a `https://librettocms.com/api/mcp` e approvando l'accesso nel browser.
 - Claude fa quello che il tuo ruolo permette sul sito: un Content author cambia testi, pagine, sezioni e collezioni; un Designer anche la struttura, le lingue e le impostazioni; un Administrator anche il design system e le integrazioni. Un rifiuto dice chi può farlo.
+- I messaggi dei moduli e i dettagli dei membri sono bloccati di base su ogni token e connessione OAuth (`token_visitor_data_denied`): una persona può attivarli sul singolo token in **Account › Agenti**.
 - Alcune cose le fa solo una persona, qualunque sia il ruolo: le impostazioni email del sito (Impostazioni › Email), accettare un contrasto poco leggibile (Editor › Controlli), le persone e i token (Account), eliminare un sito, esportare i messaggi dei moduli. Claude ti dà il link.
 - Claude pubblica o torna indietro solo quando lo dici tu.
 
@@ -233,8 +234,9 @@ In the admin, **Account › Agents**: in the token's "…" menu, choose **Revoke
 
 ### Limits
 
-- Works with Claude Code. Claude Desktop and claude.ai need a connector with OAuth sign-in, which Libretto does not offer yet.
+- This plugin is for Claude Code (including the local `libretto-files` upload server). Claude Desktop and claude.ai can also connect directly to `https://librettocms.com/api/mcp` via Libretto's OAuth 2.1 browser sign-in connector.
 - Claude does what your role allows on the site: a Content author changes texts, pages, sections and collections; a Designer also the structure, the languages and the settings; an Administrator also the design system and the integrations. A refusal says who can do it.
+- Visitor form messages and member details are blocked by default on every token and OAuth grant (`token_visitor_data_denied`): a person can opt in per token in **Account › Agents**.
 - Some things only a person does, whatever the role: the site's email settings (Settings › Email), accepting hard-to-read contrast (Editor › Checks), people and tokens (Account), deleting a site, downloading form messages. Claude gives you the link.
 - Claude publishes or goes back only when you say so.
 
