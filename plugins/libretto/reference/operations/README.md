@@ -46,8 +46,8 @@ The `guide` field of `site_context`, as the server answers it:
 >
 > Use discover_operations (word, prefix, `names`), read `recipes` for workflows, edit header/footer/layout inside component.edit.
 >
-> Doors run alone: publication.publish (confirmed ["publish"], human go only), media.uploadFile (base64 `data`: images/SVG <= 5 MB, PDF/video <= 20 MB), font.uploadFace, design.import, output.render, platform doors.
+> Doors run alone: publication.publish (confirmed ["publish"], human go only), media.uploadFile (a file as base64 `data`: pictures and SVG at most 5 MB, PDF and video 20 MB), font.uploadFace, design.import, output.render, platform doors.
 >
-> ZIP uploads: Admin › Media (urls.places["media"], <= 20 MB/file); fonts <= 2 MB in Design › Fonts (urls.places["editor.design"]).
+> A ZIP of files goes in Admin › Media (urls.places["media"]), which takes no media file over 20 MB; fonts <= 2 MB in Design › Fonts (urls.places["editor.design"]).
 >
 > WCAG AA contrast (urls.places["editor.checks"]); verify via render_preview (or mode "audit"), report gaps via report_issue.
