@@ -4,7 +4,7 @@
 
 ## Italiano
 
-Questo plugin (1.0) collega Claude Code a un sito Libretto sul motore core. Per i siti sul motore precedente resta la versione 0.5.x. Claude lavora sul sito attraverso il server MCP di Libretto, con le stesse operazioni dell'admin: ogni modifica viene controllata, registrata e si può annullare. Le modifiche finiscono nella bozza; il sito pubblico cambia solo quando decidi di pubblicare.
+Questo plugin (1.x) collega Claude Code a un sito Libretto sul motore core. Per i siti sul motore precedente resta la versione 0.5.x. Claude lavora sul sito attraverso il server MCP di Libretto, con le stesse operazioni dell'admin: ogni modifica viene controllata, registrata e si può annullare. Le modifiche finiscono nella bozza; il sito pubblico cambia solo quando decidi di pubblicare.
 
 Il plugin contiene:
 
@@ -124,7 +124,7 @@ Nell'admin, **Account › Agenti**: nel menu «…» del token scegli **Revoca**
 
 ## English
 
-This plugin (1.0) connects Claude Code to a Libretto site on the core engine. Sites on the old engine keep version 0.5.x. Claude works on the site through Libretto's MCP server, with the same operations as the admin: every change is validated, recorded and undoable. Changes land in the draft; the public site changes only when you decide to publish.
+This plugin (1.x) connects Claude Code to a Libretto site on the core engine. Sites on the old engine keep version 0.5.x. Claude works on the site through Libretto's MCP server, with the same operations as the admin: every change is validated, recorded and undoable. Changes land in the draft; the public site changes only when you decide to publish.
 
 The plugin holds:
 

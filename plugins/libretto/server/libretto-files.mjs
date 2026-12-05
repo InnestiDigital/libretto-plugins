@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const SERVER = { name: 'libretto-files', version: '1.0.0' }
+const SERVER = { name: 'libretto-files', version: '1.1.0' }
 const MiB = 1024 * 1024
 /** The most of a file one door call carries, as the doors say: a larger file goes up through the admin. */
 const MAX_CALL_BYTES = 20 * MiB
@@ -218,7 +218,7 @@ async function coreSite(remote) {
     throw new LibrettoError(`This token reaches several sites: give siteId, one of ${context.sites.map(site => `${site.id} (${site.name})`).join(', ')}.`)
   }
   if (context?.engine !== 'core') {
-    throw new LibrettoError('This site runs on Libretto\'s old engine. This plugin (1.0) works with core sites only: the Libretto plugin 0.5 serves the old engine.')
+    throw new LibrettoError('This site runs on Libretto\'s old engine. This plugin (1.x) works with core sites only: the Libretto plugin 0.5 serves the old engine.')
   }
   const resources = Array.isArray(context.resources) ? context.resources.map(each => (typeof each === 'string' ? each : each?.uri)).filter(Boolean) : []
   const uriOf = path => resources.find(uri => uri.endsWith(`/${path}`))

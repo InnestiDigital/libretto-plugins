@@ -7,7 +7,7 @@ description: Edit or read a Libretto site on the core engine through the librett
 
 The site runs on Libretto's core engine. Every change is an **op**; ops travel in a **batch**, and a batch commits as one step a person can undo in History, or not at all. Changes land in the **draft**: nothing is public until someone publishes (the `libretto-publish` skill).
 
-This plugin (1.0) is for core sites. If `site_context` answers an `engine` other than `core`, stop and tell the person: that site runs on Libretto's old engine, which the Libretto plugin 0.5 serves.
+This plugin (1.x) is for core sites. If `site_context` answers an `engine` other than `core`, stop and tell the person: that site runs on Libretto's old engine, which the Libretto plugin 0.5 serves.
 
 Tools of the `libretto` server: `site_context`, `discover_operations`, `read_resources`, `apply_ops`, `dry_run_ops`, `render_preview`, `compare_reference`, `report_issue`. The plugin's local `libretto-files` server adds `upload_media_file`, `upload_media_files`, `upload_font_file` and `import_design_file`, which send a file from this computer through the upload doors and the `design.import` door.
 
