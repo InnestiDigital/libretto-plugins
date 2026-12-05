@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Synced with `splash-cms` `6de7fceaf` (2026-12-05):
+
+- **Registry & reference:** 8 tools, 166 ops, 36 doors, 10 person-only acts, 49 resources, 339 codes. Added `font.addFaces` (not offered directly; sent by `font.addGoogle`), `contrast.acceptRequest` door, and discovery words `split`, `letters`, `stagger`, `spy`, `current`. Unlisted `mixin/<key>` single-mixin read documented.
+- **Contrast report-only (Q180) & agent contrast grant (Q178):** writes now save as written and report failing/unmeasurable pairs as warning findings (`contrast.fails`, `contrast.unverifiable`, `contrast.uncorrectable`, `contrast.item`) instead of blocking or auto-correcting. `contrast.bypass`, `component.acceptContrast` (now supporting layouts and backdrop wildcard `text: "*"`) and `contrast.acceptRequest` can be run by an admin agent whose token holds the contrast grant (Account › Agents).
+- **Preview captures (`render_preview`):** added timed captures (`at: { timeline, ms }`), pre-capture steps (`interact`: click/focus/hover), and `scroll` + `crop` together. Documented `mode: "audit"` (axe-core WCAG A/AA) and that `shader` widgets render their CSS fallback in server captures.
+- **Motion, typography, shaders & headers:** documented list-item motion (`itemPart` + `each`/`slot`), `reducedMotion: "print"`, breakpoint-scoped scroll trigger ranges (`trigger.scope`), split-text motion (`split`, `splitRandom`, `splitValues`, `stagger.share`), header/footer/layout states inside `component.edit`, responsive conditional line breaks (`{ br: true, when/unless }`), WebGL fragment `shader` widgets (`--sh-<param>`), Google Fonts `subsets`, scroll-spy (`data-spy` + `--spy-offset` + `s:current`), `page.setLayout` `theme`, and the `theme.set` + `beneath: true` header-fade recipe.
+- **Canvases cleanup:** removed outdated `brand.*` / `brand-studio` limitation copy from `libretto-editing` and pointed to the shipped canvas ops (`format.*`, `outputProfile.*`, `surface.*`, `view.*`, `output.check`, `output.render`).
+
 ## 1.0.0
 
 For Libretto sites on the core engine only. Sites on the old engine keep the 0.5.x line, which this release does not replace: never install both for one site.

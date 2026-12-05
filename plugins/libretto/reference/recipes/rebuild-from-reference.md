@@ -19,8 +19,8 @@ The site's breakpoints are the `bp:<name>` style scopes, mobile first (`design` 
 
 Map the reference's `:root` to the design system ([design update](design-update.md) has the order and the brand setup batch):
 
-- Fonts first: `font.addGoogle` for a Google family, `upload_font_file` for a licensed file; then the font tokens point at the family.
-- Colours, radii, shadows, easings: `token.set` on the tokens the site has, one change the user would name per batch, the contrast check correcting or refusing a text it leaves hard to read. Never a raw value on a part where a token can hold it.
+- Fonts first: `font.addGoogle` (with optional `subsets`, e.g. `["latin"]`) for a Google family, `upload_font_file` for a licensed file; then the font tokens point at the family.
+- Colours, radii, shadows, easings: `token.set` on the tokens the site has, one change the user would name per batch, reading `findings` and `contrast/<pageId>` to fix any text left below AA. Never a raw value on a part where a token can hold it.
 - **Fluid type and space stay fluid**: a dimension token takes a `clamp()` as its value. Copy the reference's numbers; look at the result with `render_preview` at a `width`, never compute it.
 
 ## 3. Component looks
@@ -62,4 +62,8 @@ Each row is a part's style (`tree.set_style` `{ "at", "node", "scope", "declarat
 | `<iframe>` map or video | a part of kind `embed`, or a `widget` with its `config` (`discover_operations` names `tree.insert` for the kinds and their fields) |
 | a path segment with no page of its own (`/note/tema/…`) | a folder: `page.create` with `pageType: "folder"`, the pages under it with `parentId` |
 | elements fading in on scroll, parallax, a pinned scene | timelines on the page ([motion](motion.md)): a starting motion from `motion/<pageId>`, a `view` or `scroll` trigger |
+| `<br>` only on wider or narrower screens | `runs` in `tree.set_text`: `{ "br": true, "when": "bp:md" }` or `{ "br": true, "unless": "bp:md" }` |
+| a WebGL fragment shader backdrop | a `widget` of `"widget": "shader"` (`config: { "source", "params" }`, GLSL ES 1.00, CSS `--sh-<param>` driven by tokens/tracks, with a styled CSS fallback; `render_preview` shows the fallback) |
+| a scroll-spy active nav link | `tree.set_attrs` `{ "attrs": { "data-spy": "true" } }` on the menu, `--spy-offset` in its style, styled with `s:current` |
+| a fixed header changing theme or fading over a section | `tree.set_theme` with `"beneath": true` on the header ([header, footer and menus](header-footer-and-menus.md)) |
 | a slideshow, a scrolling strip of logos | a component of the site that does it (`site_context.definitions`) with `instance.insert`; if the site has none, tell the person and report it (`libretto-report-issue`) rather than imitating it with scripts |

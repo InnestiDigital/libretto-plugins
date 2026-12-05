@@ -17,7 +17,7 @@ The people who run Libretto read agent reports; the person you work for sees the
 | An op's description, a resource or these skills say one thing and the server does another; a read named in an op's words does not exist | `docs` | `low` or `medium` |
 | Anything else that blocks the person | `other` | as it affects them |
 
-Do **not** open one for: your own malformed batch (fix it), a `stale_revision` (read again and rebuild), a contrast refusal of colours that really fail AA, a 401 (the token: the `libretto-editing` skill, When Libretto does not connect), a refusal that says a person does it and where (`operation_forbidden` with a `place`: hand them the link), or something the user chose not to do. Never open the same report twice: read `reports` first (`libretto://site/<siteId>/reports`, `?status=open` for the open ones): your reports on this site, each with its status and the owner's answer.
+Do **not** open one for: your own malformed batch (fix it), a `stale_revision` (read again and rebuild), contrast warning findings for colours that really fail AA, a 401 (the token: the `libretto-editing` skill, When Libretto does not connect), a refusal that says a person does it and where (`operation_forbidden` with a `place`: hand them the link), or something the user chose not to do. Never open the same report twice: read `reports` first (`libretto://site/<siteId>/reports`, `?status=open` for the open ones): your reports on this site, each with its status and the owner's answer.
 
 A report cannot be amended. When you learn something new about one you filed, open a follow-up whose title says what it adds and whose body starts with the first report's id. That is not a duplicate.
 

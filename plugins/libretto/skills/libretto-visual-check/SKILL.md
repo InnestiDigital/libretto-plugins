@@ -15,19 +15,23 @@ An apply answer says Libretto accepted the change. Only looking says it is right
 |---|---|
 | `pageId` | The page, from `site_context`'s pages. |
 | `target` | `draft` (default): the draft as it will be once published; `live`: what a visitor gets now (`liveVersion` names the version). |
+| `mode` | `screenshot` (default): a JPEG; `audit`: no picture, runs Checks' accessibility audit (axe-core WCAG A and AA) on the draft page at `device`/`width`, `locale` and `item`. |
 | `device` / `width` | `desktop` (1440 px), `tablet` (820), `mobile` (390), or a `width` of your own from 320 to 2560 (a breakpoint of the site). |
-| `crop: { "nodeId" }` | One part's box: an id from `page/<pageId>`, or a header or footer part. |
-| `area` | `page` (default) or `viewport`, the first screen. |
+| `crop: { "nodeId" }` | One part's box: an id from `page/<pageId>`, or a header or footer part. Alone, it cuts at the top of the page; with `scroll`, `at` or `interact`, it cuts the part's box as the screen shows it there (`node_off_screen` if none of it is visible). |
+| `area` | `viewport` (default without crop or scroll): the first screen; `page`: the whole page (at most 8000 px tall, cut rather than scaled). |
 | `locale` | One of the site's languages; absent: the main one. |
 | `theme`, `as`, `item` (draft only) | Under one of the site's themes; as a `guest`, a signed-in `member` or `role:<key>` (a member holding that role); one item of a collection page. |
 | `colorScheme` | A `light` or `dark` browser. |
-| `motion`, `scroll` | `end` (default): every part at rest, as a visitor who asks for less motion sees it; `start`: the first frame. `scroll` (`{ "y" }`, `{ "progress" }` or `{ "nodeId" }`) captures the screen further down with motion allowed; not with a crop or `area: "page"`. |
+| `motion`, `scroll` | `end` (default): motion reduced, every part at rest per its `reducedMotion` setting; `start`: motion allowed, the first frame. `scroll` (`{ "y" }`, `{ "progress" }` or `{ "nodeId", "offset"? }`) captures the screen further down with motion allowed; works with `crop` (so a scroll-revealed part shows), not with `area: "page"`. |
+| `at` | `{ "timeline": "<id>", "ms": 300 }`: a timed capture `ms` into a run of `timeline` (from `motion/<pageId>`), paused there with motion allowed. Scrolls a `view` trigger into view; pair with `interact` for an `event` or `state` trigger. Not for `scroll`/`pointer`/`follow` timelines (use `scroll`), nor with `scroll`, `area: "page"` or `motion: "end"`. |
+| `interact` | Up to 5 `{ "do": "click" \| "focus" \| "hover", "nodeId" }` steps before the capture, in order (open menus, popovers, hover states). A step that would leave the page or submit anything is refused (`capture_step_navigated`). With `scroll`, the scroll runs before the steps. |
 
 The usual before and after: `{ "pageId", "device": "desktop", "crop": { "nodeId": "<the section you change>" } }`, then the same with `"device": "mobile"`; for a text in another language, `"locale"` at `"tablet"`; for a theme you changed, `"theme"`.
 
 - A live page under a theme, as a member or for one item is not offered (`render_not_offered`): the live site shows what a guest sees.
 - Captures share the server's few capture slots: a call may wait its turn (`queuedMs` says how long). A queue too long answers `render_busy` with `retryAfter`: wait that many seconds and call once more; if it is busy again, say so in plain words and go on without the picture. `render_timeout` or `screenshot_unavailable`: say it once, do not retry in a loop.
 - Nothing renders a page before a batch: to compare, apply, look, and undo if the user does not want it.
+- **Shaders (`widget: "shader"`):** the server's capture browser does not draw WebGL shaders, so `render_preview` and `compare_reference` show the shader part's CSS fallback. To inspect the rendered WebGL output, view the draft in Chrome.
 
 `compare_reference` compares a draft page's screenshot with a reference (an image of the media library, a public image, or a public page with `referenceSelector`), one section at a time: `ratio` of pixels that differ, `heightMismatch` and a verdict. See [preview and verify](../../reference/recipes/preview-and-verify.md).
 
@@ -72,6 +76,5 @@ For each thing the user asked: matches or does not, with what you saw ("lo sfond
 
 - A refused batch changes nothing: never report it as done.
 - The answer was `ok` but the screenshot shows the old state: check the page id and the part id, read the part back (`node/<pageId>?node=<nodeId>`), and for a header or footer part check you edited its component (`component.edit`), not a page. If the read has the change and the screenshot does not, that is a bug: report it (`libretto-report-issue`).
-- The answer's `corrections` say the contrast check changed a text colour in the same step: the screenshot shows the corrected colour. Tell the person.
-- The answer's `findings` are what Editor › Checks shows for the page; a number that grew after your change points at something you introduced.
+- The answer's `findings` are what Editor › Checks shows for the page (including `contrast.fails` and other contrast warnings while contrast is report-only); a number that grew after your change points at something you introduced.
 - An editor tab the person left open does not refresh by itself: tell them to reload it after your changes; never click its buttons yourself.

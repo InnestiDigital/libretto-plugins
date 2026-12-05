@@ -15,7 +15,7 @@ Ops: [design system](../operations/design-system.md), [components](../operations
 
 The text styles name font families, so the families come first:
 
-- A Google Fonts family: the `font.addGoogle` door `{ "family": "Inter", "weights": [400, 700], "italic": false }`, alone in its batch.
+- A Google Fonts family: the `font.addGoogle` door `{ "family": "Inter", "weights": [400, 700], "italic": false, "subsets": ["latin"] }`, alone in its batch. `subsets` keeps only the named alphabets; leave it out for a CJK family's numbered slices (up to 500 faces land as one step via `font.addFaces`).
 - A licensed file on this computer: `upload_font_file` (one face per call; a variable file is one face for its range). Check the licence with the person first.
 - A face's loading and fallback: the `font.setFace` door.
 
@@ -28,7 +28,7 @@ The guide's recipe, **one batch** so one undo takes it all back: read `tokens`, 
 - each text size a step of the ratio around the body size;
 - each space and each radius the same multiple of the new unit.
 
-Never invent paths: `token.set` on a path that does not exist creates a token. Dry-run the batch first and read its `corrections`: the texts the contrast check would recolour to stay readable. Show the user what moved, then apply.
+Never invent paths: `token.set` on a path that does not exist creates a token. Dry-run the batch first and read its `findings`: any text the new colours would leave below AA is reported as a contrast warning finding. Show the user what moved, then apply.
 
 ## 3. Roles, one batch each
 
@@ -40,11 +40,11 @@ Read `definition/<key>` for the component's variants, parts and cells. A look is
 
 ## 5. Themes
 
-A dark theme: `theme.set` (its label, the sets it reads in order, `activation` by colour scheme) and its own set with `themeSet.set` (the set whole). A section in it: `tree.set_theme`. Look at it with `render_preview` `{ "theme": "dark" }` or `{ "colorScheme": "dark" }`.
+A dark theme: `theme.set` (its label, the sets it reads in order, `activation` by colour scheme) and its own set with `themeSet.set` (the set whole). A section in it: `tree.set_theme`; a page's layout frame in its own theme: `page.setLayout` with `theme`; a fixed/sticky header following the section beneath it: `tree.set_theme` with `"beneath": true`. Look at it with `render_preview` `{ "theme": "dark" }` or `{ "colorScheme": "dark" }`.
 
 ## 6. Shared styles and breakpoints
 
-A style several parts share (a caption, a band): `mixin.set`, then `tree.set_mixins` on the parts. Breakpoints: `breakpoint.set`, `breakpoint.rename` (it rewrites every style that names it).
+A style several parts share (a caption, a band): `mixin.set` (read one style alone with resource mixin/<key>), then `tree.set_mixins` on the parts. Breakpoints: `breakpoint.set`, `breakpoint.rename` (it rewrites every style, cell, motion, picture source and conditional line break that names it).
 
 ## 7. Check
 

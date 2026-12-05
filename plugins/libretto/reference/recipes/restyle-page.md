@@ -33,13 +33,14 @@ From the most shared to the most local; take the first that fits:
 | `base` | always |
 | `bp:md` | from the site's `md` breakpoint up (the `design` read lists them) |
 | `mq:(max-width: 767.98px)` | under a media query of your own |
-| `s:hover` | while the part is hovered (its own state); `a:hover` while an ancestor is |
+| `s:hover` | while the part is hovered (its own state); `s:current` for the link to this page or the scroll-spy section in view (`data-spy: "true"` + `--spy-offset`); `a:hover` while an ancestor is |
 | `pg:menu=open` | while a page state holds |
 | `p:<part>` | a named part of a component |
-| `t:<selector>` | descendants |
+| `sp:word`, `sp:char` | each word or letter of a split text (`split` prop) |
+| `t:<selector>` | descendants (including `t: li::marker`; the node's own marker is `s:::marker`) |
 | `th:<theme>` | under a theme |
 
-Join them with `|`: `bp:md|s:hover`. `discover_operations` `{ "names": ["tree.set_style"] }` gives the whole grammar. A value is CSS text, a number or `{ "$token": "<path>" }`. Hide a part on phones only with `display: none` in a `bp:` or `mq:` scope; from every visitor, `tree.set_visibility`.
+Join them with `|`: `bp:md|s:hover`. `discover_operations` `{ "names": ["tree.set_style"] }` gives the whole grammar. A value is CSS text, a number or `{ "$token": "<path>" }`. Hide a part on phones only with `display: none` in a `bp:` or `mq:` scope; from every visitor, `tree.set_visibility`. For a line break that only holds on some screens, use `runs` in `tree.set_text` with `{ "br": true, "when": "bp:md" }` or `{ "br": true, "unless": "bp:md" }`.
 
 ## Structure
 
@@ -55,7 +56,7 @@ A new id is 8 lower-case letters and digits, unique in the tree.
 
 ## Contrast
 
-A colour that leaves a text below AA is corrected in the same step (the answer's `corrections`) or refused: see [contrast and accessibility](contrast-and-a11y.md).
+A colour that leaves a text below AA is saved as written and reported as a warning finding (`contrast.fails`; read `findings` and `contrast/<pageId>`): see [contrast and accessibility](contrast-and-a11y.md).
 
 ## Check
 

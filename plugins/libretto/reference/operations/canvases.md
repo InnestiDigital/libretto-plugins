@@ -49,7 +49,7 @@ Change a view node's target surface, format, pin or fit mode (null clears fit to
 | `ref` › `format` | string (min 1, max 64) | yes |  |
 | `ref` › `pin` | { revision: integer, blob: string } |  |  |
 | `fit` | "contain" \| "cover" \| "none" \| null |  |  |
-| `pins` | Record<string, { tree: { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, theme?: …, mixins?: …, ds?: …, dsMixins?: …, kind: …, as: …, children: …, split?: …, fit?: …… (the whole schema: discover_operations with names) |  | Restored pin snapshots carried by undo. |
+| `pins` | Record<string, { tree: { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, itemPart?: …, theme?: …, themeBeneath?: …, mixins?: …, ds?: …, dsMixins?: …, kind: …, as: …,… (the whole schema: discover_operations with names) |  | Restored pin snapshots carried by undo. |
 
 Example input:
 

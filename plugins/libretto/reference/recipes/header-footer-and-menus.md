@@ -31,7 +31,7 @@ Every op on a component's own tree goes inside one `component.edit`, each with `
 ] } }
 ```
 
-`component.edit` carries the tree, repeat and instance ops, `tree.duplicate` and `preset.insert`. Its words in another language need no `component.edit`: `translation.set` `{ "at": { "component": "region.header" }, "locale": "en", "pointer": "/tree/nodes/<nodeId>/text", "value": "Contact us" }`.
+`component.edit` carries the tree, repeat and instance ops, `tree.duplicate`, `preset.insert`, and `timeline.*`, `track.*`, `state.define` and `state.remove` for the component's own motion and page states (a header's mobile menu disclosure, for instance). Its words in another language need no `component.edit`: `translation.set` `{ "at": { "component": "region.header" }, "locale": "en", "pointer": "/tree/nodes/<nodeId>/text", "value": "Contact us" }`.
 
 A **Content author** may run `component.edit` for words and links (`tree.set_text`, `tree.set_props` of a link); styles and structure inside it need a Designer, as on a page. The refusal says who.
 
@@ -48,11 +48,21 @@ The guide's recipe, one batch: read `sections` for the saved presets (a header o
 
 `menus` gives the copy the menus the old bar shows. To keep the current bar for later, `preset.save` it first (`{ "key", "label", "at": { "component": "region.header" }, "node": "<bar>" }`).
 
-## One page different
+## One page different, and a fixed header over sections
 
-- Another layout for a page, or the layout's variant and props for this page alone: `page.setLayout` `{ "pageId", "layout": { "key": "layout.default", ... } }`.
+- Another layout for a page, its variant, props, overrides, or its own frame theme for this page alone: `page.setLayout` `{ "pageId", "layout": { "key": "layout.default", "theme": "light" } }`.
 - A part shown only to members or only to guests: `tree.set_audience` inside `component.edit` (see [members and access](members-and-access.md)).
-- Header motion that plays on every page is the component's own timeline (`component.setTimeline`, an Administrator's); see [motion](motion.md).
+- Header motion and states that play on every page go inside `component.edit` (`timeline.*`, `track.*`, `state.define`, or `component.setTimeline` when reading instance props); see [motion](motion.md).
+- **A fixed or sticky header following the section beneath it:** inside `component.edit` on the header, `tree.set_theme` `{ "at": { "component": "region.header" }, "node": "<headerRoot>", "beneath": true }` makes the header take the theme of whichever page section scrolls beneath it.
+- **Hide or fade a fixed or sticky header over one section** (the `recipes` read's recipe, one batch):
+  1. `theme.set` `{ "key": "<newKey>", "theme": { "label": "...", "sets": [ ... ] } }` using the same token sets as the section's current theme, so the section looks unchanged.
+  2. `tree.set_theme` `{ "at": { "page": "<pageId>" }, "node": "<sectionId>", "theme": "<newKey>" }` on that section.
+  3. `component.edit` on the header's definition (`region.header`):
+     - `tree.set_theme` `{ "at": { "component": "region.header" }, "node": "<headerRoot>", "beneath": true }`,
+     - `tree.set_style` `{ "at": { "component": "region.header" }, "node": "<headerRoot>", "scope": "th:<newKey>", "declarations": { "opacity": "0", "visibility": "hidden" } }`,
+     - `tree.set_style` `{ "at": { "component": "region.header" }, "node": "<headerRoot>", "scope": "base", "declarations": { "transition": "opacity 300ms, visibility 300ms" } }` (leave the transition out to hide it at once).
+  Contrast does not judge the header over that section; over other sections it keeps its own theme.
+- **Scroll-spy active anchor link:** set `data-spy: "true"` on the navigation container with `tree.set_attrs` (and `--spy-offset` in its style, per `bp:` if needed, to offset below a fixed header); the link whose target section is in view matches scope `s:current`.
 
 ## Menus
 

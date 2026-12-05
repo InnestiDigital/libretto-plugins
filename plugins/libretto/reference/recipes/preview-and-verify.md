@@ -25,12 +25,16 @@ The answer of a write says what Libretto accepted. Read what it holds now:
 
 `render_preview` `{ "pageId", "device": "desktop", "crop": { "nodeId": "<the section>" } }`, then `"device": "mobile"`. Options:
 
+- `mode: "audit"`: no screenshot; runs Checks' axe-core accessibility audit (WCAG A and AA) on the draft page at `device`/`width`, `locale` and `item`.
 - `target: "live"`: the page a visitor gets now (`liveVersion` names the version); after a publish, it must be the version you made live.
 - `width` (320 to 2560) instead of a device, for a breakpoint of the site.
-- `locale`, `theme`, `as` (`guest`, `member`, `role:<key>`), `item`, `colorScheme`, `area: "viewport"` (the first screen).
-- `motion: "start"` (the first frame; the default `end` is every part at rest) and `scroll` (`{ "y" }`, `{ "progress" }`, `{ "nodeId" }`).
+- `locale`, `theme`, `as` (`guest`, `member`, `role:<key>`), `item`, `colorScheme`, `area: "viewport"` (default without crop/scroll) or `"page"` (up to 8000 px tall).
+- `motion: "start"` (the first frame; the default `end` is every part at rest per its `reducedMotion` setting).
+- `scroll` (`{ "y" }`, `{ "progress" }`, `{ "nodeId", "offset"? }`): scroll first with motion allowed; works with `crop` (captures the part's box as the screen shows it there, `node_off_screen` if none of it is visible), not with `area: "page"`.
+- `at` (`{ "timeline": "<id>", "ms": 300 }`): timed capture paused `ms` into a run of a non-scroll timeline (`motion/<pageId>`), motion allowed; scrolls a `view` trigger into view, and pairs with `interact` for an event or state trigger. Not with `scroll`, `area: "page"` or `motion: "end"`.
+- `interact`: up to 5 `{ "do": "click" | "focus" | "hover", "nodeId" }` steps before the capture (open menus, popovers, hover states; a step that would leave the page or submit is refused with `capture_step_navigated`). With `scroll`, the scroll runs first.
 
-Not offered: a page as a document or an outline (read `page/<pageId>` and `texts/<pageId>`), a live page under a theme or as a member (`render_not_offered`), a page before a batch (apply, look, undo). A busy queue answers `render_busy` with `retryAfter`: wait, call once more, then go on without the picture and say so.
+Not offered: a page as a document or an outline (read `page/<pageId>` and `texts/<pageId>`), a live page under a theme or as a member (`render_not_offered`), a page before a batch (apply, look, undo), or server-side WebGL rendering (`widget: "shader"` shows its CSS fallback in `render_preview` and `compare_reference`; inspect live WebGL in Chrome). A busy queue answers `render_busy` with `retryAfter`: wait, call once more, then go on without the picture and say so.
 
 ## Compare with a reference
 

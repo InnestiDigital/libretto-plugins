@@ -24,7 +24,7 @@ Insert new nodes (one part and what it holds) as child `index` of a parent node,
 | `motion` | object |  | The timelines (and, on a page, the states) that name only the new nodes. |
 | `motion` › `timelines` | Record<string, { label?: string (min 1, max 80), recipe?: { key: string, knobs?: Record<string, number \| string (max 200)> }, trigger: { kind: "load" } \| { kind: "time", after: number ≥0 } \| { kind: "state", source: string, equals?: … \| … \| … \| … \| … \| …, reverse?: true } \| { kind: "scroll", range: […, …], within?: str… (the whole schema: discover_operations with names) |  |  |
 | `motion` › `states` | Record<string, { kind: "gate", scope: "page", inputs: ("wheel" \| "touchmove" \| "click" \| "pointerdown" \| "keydown" \| { key: … })[], preventDefault: boolean, values: [string, string, string], openWhen?: { timelineEnd: string }, timeoutMs?: number, reducedMotion?: "open", lock?: true, skip?: true, deepLink?: "open", repl… (the whole schema: discover_operations with names) |  |  |
-| `pins` | Record<string, { tree: { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, theme?: …, mixins?: …, ds?: …, dsMixins?: …, kind: …, as: …, children: …, split?: …, fit?: …… (the whole schema: discover_operations with names) |  |  |
+| `pins` | Record<string, { tree: { format: "splash.tree", v: 4, root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, itemPart?: …, theme?: …, themeBeneath?: …, mixins?: …, ds?: …, dsMixins?: …, kind: …, as: …,… (the whole schema: discover_operations with names) |  |  |
 
 Example inputs:
 
@@ -33,6 +33,9 @@ Example inputs:
 ```
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"parent":"serv0001","index":1,"root":"card0001","nodes":{"card0001":{"kind":"frame","as":"article","name":"Progetto","children":["photo001","cardttl1"],"style":{"base":{"display":"grid","gap":{"$token":"space.gutter"}}}},"photo001":{"kind":"image","src":{"$media":"86ec6080-05c6-423e-a6b3-d92a1f5e7c40"},"alt":"La facciata restaurata di via San Quintino"},"cardttl1":{"kind":"text","as":"h3","text":"Via San Quintino"}}}
+```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"parent":"serv0001","index":0,"root":"shader01","nodes":{"shader01":{"kind":"widget","widget":"shader","config":{"source":"void main() { gl_FragColor = mix(u_from, u_to, 0.5 + 0.5 * sin(6.2832 * u_t)); }","params":{"from":"color","to":"color","t":"float"}},"style":{"base":{"--sh-from":"#1d1d1b","--sh-to":"#f4f1ea"}}}}}
 ```
 
 ## tree.remove
@@ -80,16 +83,16 @@ Example input:
 
 ## tree.set_props
 
-Set or clear props of a node: its own name, a link's address and target, a picture's file and alt text, an anchor, a surface, a line that fills a width (`fit`). null clears a prop, and the translations of what it held. Its words, style, attributes, visibility and place have their own ops (tree.set_text, tree.set_style, tree.set_attrs, tree.set_visibility, tree.move), its element tree.set_type; `kind` never changes. Refusals: `invalid_input` for one of those fields (`text`, `style`, `children`, `kind`, `hidden`), `invalid_node` for a prop the node's kind does not take; the validator's rules (`link.target`, `media.ref`, `text.fit`).
+Set or clear props of a node: its own name, a link's address and target, a picture's file and alt text, an anchor, a surface, a line that fills a width (`fit`), a text split into words or letters for motion (`split`, `splitRandom`, `splitValues`). null clears a prop, and the translations of what it held. Its words, style, attributes, visibility and place have their own ops (tree.set_text, tree.set_style, tree.set_attrs, tree.set_visibility, tree.move), its element tree.set_type; `kind` never changes. Refusals: `invalid_input` for one of those fields (`text`, `style`, `children`, `kind`, `hidden`), `invalid_node` for a prop the node's kind does not take; the validator's rules (`link.target`, `media.ref`, `text.fit`).
 
 - **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "picture", "image", "photo", "video", "alt", "link", "map", "marker".
+- Found by the plain words: "picture", "image", "photo", "video", "alt", "link", "split", "letters", "stagger", "map", "marker".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `props` | Record<string, string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Record<string, …>)[] \| Record<string, string \| number \| boolean \| null \| …[] \| Record<string, …>> \| null> | yes | Props by name, null to clear one: `name` (the part's own name in the editor), `href` (`/contatti`, `https://example.org`, `#servizi`), `target` (`_blank`), `src` (`{ $media: <media id> }`) and `alt` on a picture, `poster` on a video, `anchor` (the id a `#` link reaches), `surface` (light, dark, media), `fit` (`{ width: '100%' }`: the font size that makes one line that wide), `viewBox` on a vector, `config` on a widget (its settings whole: a map's markers, route and tiles, a form's, a search's, a QR code's or a document viewer's options; keep each map marker's `id`, one written without gets one, so its translations follow it when markers move and go with it when it goes, undo putting them back). In a repeat's template a value may read the item: `{ $item: 'cover' }`, `{ $bind: 'item.$url' }`. |
+| `props` | Record<string, string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Record<string, …>)[] \| Record<string, string \| number \| boolean \| null \| …[] \| Record<string, …>> \| null> | yes | Props by name, null to clear one: `name` (the part's own name in the editor), `href` (`/contatti`, `https://example.org`, `#servizi`), `target` (`_blank`), `src` (`{ $media: <media id> }`) and `alt` on a picture, `poster` on a video, `anchor` (the id a `#` link reaches), `surface` (light, dark, media), `fit` (`{ width: '100%' }`: the font size that makes one line that wide), `split` (`words` or `chars`: each word or letter its own piece, styled `sp:word`/`sp:char`, which a track targets as `{ node, split }`) and `splitRandom` (`{ seed, count }`: `--rand-1`… on each piece, -1 to 1), `splitValues` (`{ dx: [0, -48, 96] }`: piece k holds `--val-dx: list[k]`, in reading order), `itemPart` (a word: what the node is in its list item, a track moving it in every item as `{ node: <list>, each: <part> }`), `viewBox` on a vector, `config` on a widget (its settings whole: a map's markers, route and tiles, a form's, a search's, a QR code's or a document viewer's options, a shader's `source` and `params`; keep each map marker's `id`, one written without gets one, so its translations follow it when markers move and go with it when it goes, undo putting them back). A shader's `source` is GLSL ES 1.00 helpers and `void main()` writing `gl_FragColor`, without `#` or `uniform`: the module declares `u_resolution`, `u_scale` and `u_<param>` per param (`float` or `color`, read from `--sh-<param>` in the part's style, which a track animates); where GPUs have only mediump a device-pixel lattice jitters past about 1024 px. In a repeat's template a value may read the item: `{ $item: 'cover' }`, `{ $bind: 'item.$url' }`. |
 
 Example inputs:
 
@@ -100,7 +103,16 @@ Example inputs:
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"title001","props":{"fit":{"width":"100%"}}}
 ```
 ```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"title001","props":{"split":"chars","splitRandom":{"seed":7,"count":2}}}
+```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"carddot1","props":{"itemPart":"dot"}}
+```
+```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"cardimg1","props":{"src":{"$item":"cover"},"alt":null}}
+```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"shader01","props":{"config":{"source":"void main() { gl_FragColor = mix(u_from, u_to, 0.5 + 0.5 * sin(6.2832 * u_t)); }","params":{"from":"color","to":"color","t":"float"}}}}
 ```
 ```json
 {"at":{"page":"be000742-3ff0-4d5e-a56b-6c728a8851f7"},"node":"map00001","props":{"config":{"title":"Dove siamo","markers":[{"id":"p8m1d4tz","lat":45.0703,"lng":7.6869,"title":"Cantiere di Torino"},{"id":"k3v9x2qa","lat":45.4642,"lng":9.19,"title":"Studio di Milano"}]}}}
@@ -147,16 +159,16 @@ Example input:
 
 ## tree.set_style
 
-Set or clear CSS declarations of a node in one style scope. `scope` says when they hold: `base` always, `bp:md` while the site's `md` breakpoint holds, `s:hover` while hovered, `mq:(max-width: 767.98px)`, a named part of a component as `p:overlay` or `p:body` (its name comes from the component definition), parts joined by `|` (`bp:md|s:hover`); the field gives the whole grammar. Position and alignment inside a component are written on the part, not on the text node it holds. A value is CSS text, a number or a design token (`{ $token: 'color.text.accent' }`); null clears that property in the scope. To hide a part on some screens only, set `display: none` in a `bp:` or `mq:` scope. A header, footer or component part is styled in its component's tree (`at: { component }`), one instance alone with instance.override. Refusals: the site's guidelines (`guideline.fixed`; `guideline.choice`: the property takes one of the tokens discovery lists), the validator's (`css.grammar`, `ref.token` for an unknown token, `scope.known` for an unknown breakpoint, state or part, `scope.selector`). A text colour that fails AA on its ground is corrected in the same step by the contrast check, or refused.
+Set or clear CSS declarations of a node in one style scope. `scope` says when they hold: `base` always, `bp:md` while the site's `md` breakpoint holds, `s:hover` while hovered, `mq:(max-width: 767.98px)`, a named part of a component as `p:overlay` or `p:body` (its name comes from the component definition), parts joined by `|` (`bp:md|s:hover`); the field gives the whole grammar. Position and alignment inside a component are written on the part, not on the text node it holds. A value is CSS text, a number or a design token (`{ $token: 'color.text.accent' }`); null clears that property in the scope. To hide a part on some screens only, set `display: none` in a `bp:` or `mq:` scope. A header, footer or component part is styled in its component's tree (`at: { component }`), one instance alone with instance.override. Refusals: the site's guidelines (`guideline.fixed`; `guideline.choice`: the property takes one of the tokens discovery lists), the validator's (`css.grammar`, `ref.token` for an unknown token, `scope.known` for an unknown breakpoint, state or part, `scope.selector`). A text colour that fails AA on its ground is saved as written and reported (a `contrast.fails` finding; contrast/<pageId>, Checks).
 
 - **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
-- Found by the plain words: "colour", "color", "spacing", "position", "align", "centre", "center", "layout", "hero", "part", "scope", "padding", "margin", "css", "mobile", "phone", "responsive".
+- Found by the plain words: "colour", "color", "spacing", "position", "align", "centre", "center", "layout", "hero", "part", "scope", "current", "padding", "margin", "css", "mobile", "phone", "responsive".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `scope` | string (max 300) | yes | When a style holds: `base` (always), or parts joined by `\|`, all of which hold (`bp:md\|s:hover`). Each part is `<prefix>:<value>`: `bp:<name>` from a breakpoint of the site up (mobile first; names such as sm, md, lg, xl are in the tokens read); `mq:<media query>` (`mq:(max-width: 767.98px)`, `mq:(prefers-reduced-motion: reduce)`, `mq:(hover: none)`); `cq:<container query>`; `s:<state>` the node's own state (`s:hover`, `s:focus-visible`, `s:active`, `s:current`, `s:open`, `s:checked`, `s:empty`, `s:loaded`, `s:playing`), a state the page sets on nodes (`s:scene-active`, `s:step=2`), or selector terms (`s:::after`, `s::not([href])`, `s:[aria-expanded="true"]`); `a:<state>` the same state held by an ancestor (`a:hover`: the link or button around it is hovered); `pg:<state>=<value>` a page state, any of several values (`pg:menu=open`, `pg:menu=closed,open`); `p:<part>` a named part of the widget it is (`p:track`); `sub:<subset>` the items of a repeat subset; `st:enter` the style it starts from when it first shows; `sp:word` or `sp:char` each word or letter of a split text; `t:<selector>` its descendants (`t: a`, `t:> li`); `th:<theme>` where that theme applies; `fmt:<format>` when drawn in that output format. |
+| `scope` | string (max 300) | yes | When a style holds: `base` (always), or parts joined by `\|`, all of which hold (`bp:md\|s:hover`). Each part is `<prefix>:<value>`: `bp:<name>` from a breakpoint of the site up (mobile first; names such as sm, md, lg, xl are in the tokens read); `mq:<media query>` (`mq:(max-width: 767.98px)`, `mq:(prefers-reduced-motion: reduce)`, `mq:(hover: none)`); `cq:<container query>`; `s:<state>` the node's own state (`s:hover`, `s:focus-visible`, `s:active`, `s:current` a link to this page or to the part in view, `s:open`, `s:checked`, `s:empty`, `s:loaded`, `s:playing`), a state the page sets on nodes (`s:scene-active`, `s:step=2`), or selector terms (`s:::after`, `s::not([href])`, `s:[aria-expanded="true"]`); `a:<state>` the same state held by an ancestor (`a:hover`: the link or button around it is hovered); `pg:<state>=<value>` a page state, any of several values (`pg:menu=open`, `pg:menu=closed,open`); `p:<part>` a named part of the widget it is (`p:track`); `sub:<subset>` the items of a repeat subset; `st:enter` the style it starts from when it first shows; `sp:word` or `sp:char` each word or letter of a split text; `t:<selector>` its descendants (`t: a`, `t:> li`) or a pseudo-element of theirs (`t: li::marker`; its own is `s:::marker`); `th:<theme>` where that theme applies; `fmt:<format>` when drawn in that output format. |
 | `declarations` | Record<string, string (max 4000) \| number \| { $token: string } \| { $cell: string } \| { $prop: string } \| { $item: string } \| { $state: string } \| { $bind: string (max 80), template?: string (min 1, max 80), fallback?: string (max 200), pair?: { foreground: string (min 3, max 120), background: string (min 3, max 120), t… (the whole schema: discover_operations with names) | yes | CSS property → value: CSS text (`'2rem'`, `'0 auto'`, a token inside text as `{space.gutter}`), a number, a token (`{ $token: 'space.gutter' }`), or null to clear that property in this scope. |
 
 Example inputs:
@@ -173,12 +185,16 @@ Example inputs:
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"card0001","scope":"p:body","declarations":{"place-content":"start"}}
 ```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"list0001","scope":"t: li::marker","declarations":{"color":{"$token":"color.text.accent"}}}
+```
 
 ## tree.set_attrs
 
-Set or clear HTML attributes of a node: `aria-*`, `role`, `lang`, `hreflang`, `title`, `tabindex`, `open` and `data-*`. null clears one; any other name is refused (`invalid_node`). In a repeat's template, a component's tree or a dynamic page a value may read the item (`{ $item: 'title' }`, `{ $bind: 'item.title' }`); elsewhere it is refused (`ref.context`, `bind.context`).
+Set or clear HTML attributes of a node: `aria-*`, `role`, `lang`, `hreflang`, `title`, `tabindex`, `open` and `data-*`. null clears one; any other name is refused (`invalid_node`). `data-spy: "true"` on a menu marks, of its links to anchors of this page, the one whose target is in view (`s:current`); `--spy-offset` (a length) in its style moves the reading line down from the header, per breakpoint with `bp:`. In a repeat's template, a component's tree or a dynamic page a value may read the item (`{ $item: 'title' }`, `{ $bind: 'item.title' }`); elsewhere it is refused (`ref.context`, `bind.context`).
 
 - **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "spy", "current".
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -306,7 +322,7 @@ Set the words a text node shows in the site's main language: plain words (`text`
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
 | `text` | string (max 4000) \| number \| { $token: string } \| { $cell: string } \| { $prop: string } \| { $item: string } \| { $state: string } \| { $bind: string (max 80), template?: string (min 1, max 80), fallback?: string (max 200), pair?: { foreground: string (min 3, max 120), background: string (min 3, max 120), theme?: string (… (the whole schema: discover_operations with names) |  | Plain words, or a value that reads them: `{ $item: 'title' }`, `{ $bind: 'page.title' }`, `{ $prop: 'title' }`. |
-| `runs` | (string (min 1, max 100000) \| { t: string (min 1, max 100000), m?: ("strong" \| "em" \| "u" \| "s" \| "mark" \| "sub" \| "sup" \| "code" \| "kbd" \| { a: { target: "_blank", … } } \| { span: … })[] (≤11) } \| { br: true })[] (≤2000) |  | The words as runs: a string; `{ t: 'words', m: ['strong'] }` with marks (strong, em, u, s, mark, sub, sup, code, kbd, `{ a: { href: '/contatti' } }`, `{ span: { lang: 'en' } }`); `{ br: true }` for a line break. |
+| `runs` | (string (min 1, max 100000) \| { t: string (min 1, max 100000), m?: ("strong" \| "em" \| "u" \| "s" \| "mark" \| "sub" \| "sup" \| "code" \| "kbd" \| { a: { target: "_blank", … } } \| { span: … })[] (≤11) } \| { br: true, when?: string (max 300), unless?: string (max 300) })[] (≤2000) |  | The words as runs: a string; `{ t: 'words', m: ['strong'] }` with marks (strong, em, u, s, mark, sub, sup, code, kbd, `{ a: { href: '/contatti' } }`, `{ span: { lang: 'en' } }`); `{ br: true }` for a line break; `{ br: true, when: 'bp:md' }` breaks from md up, `{ br: true, unless: 'bp:md' }` below it (a space keeps the words apart where it does not break). |
 
 Example inputs:
 
@@ -316,10 +332,13 @@ Example inputs:
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"intro001","runs":["Studio di architettura a Roma. ",{"t":"Scrivici","m":[{"a":{"href":"/contatti"}}]},{"br":true},{"t":"Dal 1998","m":["strong"]}]}
 ```
+```json
+{"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"title001","runs":["Diamo forma",{"br":true,"when":"bp:md"},"alla luce"]}
+```
 
 ## tree.set_theme
 
-Set or clear the theme of a node and everything under it: one of the site's themes, such as its dark one, which its tokens follow there. Use it to put a section or a card in another theme; `theme: null` clears it, and the node takes the theme around it. Refused: `theme.known` (the site has no such theme, or a token set it reads is missing), `op_target` (no such node).
+Set or clear the theme of a node and everything under it: one of the site's themes, such as its dark one, which its tokens follow there. Use it to put a section or a card in another theme; `theme: null` clears it, and the node takes the theme around it. `beneath: true` on a fixed or sticky header or bar: it takes the theme of the page section scrolling beneath it, its texts judged in that theme over that section (warning `theme.beneath` where it does nothing). Refused: `theme.known` (the site has no such theme, or a token set it reads is missing), `op_target` (no such node).
 
 - **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "dark".
@@ -328,7 +347,8 @@ Set or clear the theme of a node and everything under it: one of the site's them
 |---|---|---|---|
 | `at` | { page: uuid } \| { component: string } | yes | Which tree the node is in: `{ page: <pageId> }` for a page's own tree (ids in site_context pages), or `{ component: <key> }` for a definition's own tree (a component, or the header, footer or layout that frames pages; keys in site_context definitions). A part of the header shown on every page is in its definition, not on the page. |
 | `node` | string | yes | A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet. |
-| `theme` | string (min 1, max 64) \| null | yes | A theme key of the site (site_context lists its themes, such as dark); null: the node takes the theme around it. |
+| `theme` | string (min 1, max 64) \| null |  | A theme key of the site (site_context lists its themes, such as dark); null: the node takes the theme around it; absent: left as it is. |
+| `beneath` | boolean |  | true: while the node is fixed or sticky, it takes the theme of the page section beneath it (a header turning dark over a section in the light theme; a section offers the theme it is set to, tree.set_theme on it). false: it keeps its own. At a section's edge or while scrolling, the theme follows the section a moment late. Absent: left as it is. |
 
 Example inputs:
 
@@ -337,6 +357,9 @@ Example inputs:
 ```
 ```json
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"acceuvhm","theme":null}
+```
+```json
+{"at":{"component":"header"},"node":"hd000001","beneath":true}
 ```
 
 ## tree.set_mixins

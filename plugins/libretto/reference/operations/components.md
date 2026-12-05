@@ -151,7 +151,7 @@ Example input:
 
 ## component.edit
 
-Apply tree, repeat and instance ops, tree.duplicate and preset.insert to one component's own tree, and timeline and track ops to its motion, as one op. The header, the footer and each page layout are components too (the site read lists them: `region.header`, `region.footer`, `layout.default`), so this changes their parts and their motion in one step. Each carried op names the component as its place (`at: { component: <key> }`) and takes the input it takes alone. Refusals: `invalid_input` for an op it cannot carry, an input that op does not take, or another place; any refusal of a carried op.
+Apply tree, repeat and instance ops, tree.duplicate and preset.insert to one component's own tree, timeline and track ops to its motion, and state ops to the page states it declares, as one op. The header, the footer and each page layout are components too (the site read lists them: `region.header`, `region.footer`, `layout.default`), so this changes their parts and their motion in one step. Each carried op names the component as its place (`at: { component: <key> }`) and takes the input it takes alone. Refusals: `invalid_input` for an op it cannot carry, an input that op does not take, or another place; any refusal of a carried op.
 
 - **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "header", "footer", "position", "part".
@@ -334,7 +334,7 @@ Example inputs:
 
 ## mixin.set
 
-Set or clear one of the site's mixins: a named style every node that lists it takes, so one edit changes them all. A mixin has a label and a style by scope (any scope but `p:` and `sub:`); nodes take it with tree.set_mixins; `mixin: null` clears it. Refused: `mixin.known` (clearing or breaking a mixin nodes still list: the refusal names them, take it off them first).
+Set or clear one of the site's mixins: a named style every node that lists it takes, so one edit changes them all. A mixin has a label and a style by scope (any scope but `p:` and `sub:`); nodes take it with tree.set_mixins; `mixin: null` clears it. Refused: `mixin.known` (clearing or breaking a mixin nodes still list: the refusal names them, take it off them first). Read one with resource mixin/<key>.
 
 - **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "css".
@@ -390,15 +390,15 @@ Example input:
 
 ## component.acceptContrast
 
-Accept a text and ground pair that fails AA or cannot be measured for every instance of a component, from a page where an instance shows it. It is a person's decision, the site administrator's: an agent cannot send it, and asks a person to accept the pair in Libretto, or fixes the colour instead. An instance reads the pair as accepted while it measures as it did here. To keep a pair on one page only, a person uses contrast.bypass. Refused: `contrast.not_in_component` (text and ground are not both inside one instance), `contrast.unknown_pair`, `unknown_component`, `duplicate_key` (already accepted), `unknown_page`.
+Accept a text and ground pair that fails AA or cannot be measured for every instance of a component, or every page of a layout, from a page where it shows. Text "*" accepts every text on a ground it draws (a backdrop): it holds on every page where that ground reads the same, whatever texts lie on it. It is the site administrator's decision: an agent sends it only when its token holds the contrast grant (Account › Agents) and its role is admin; else it asks a person to accept the pair, or fixes the colour. An instance reads the pair as accepted while it measures as it did here. To keep a pair on one page only, a person uses contrast.bypass. Refused: `contrast.not_in_component` (text and ground are not both inside one instance), `contrast.unknown_pair`, `unknown_component`, `duplicate_key` (already accepted), `unknown_page`.
 
-- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner; an agent with the contrast grant: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `key` | string | yes | The component the pair belongs to (component.<name>). |
+| `key` | string | yes | The component the pair belongs to (component.<name>), or the layout framing the page (`acceptableOn` in contrast/<pageId> names it). |
 | `pageId` | uuid | yes | A page where an instance of the component shows the pair; contrast/<pageId> lists its pairs. |
-| `text` | string \| "*" | yes | The text as contrast/<pageId> names it (<instance>-<node>), or "*": every text on a ground the component paints. |
+| `text` | string \| "*" | yes | The text as contrast/<pageId> names it (<instance>-<node>), or "*": every text on a ground the component draws. |
 | `ground` | string | yes | The ground as contrast/<pageId> names it, inside the same instance. |
 | `reason` | string (min 1, max 500) | yes | Why the pair stays as it is, in the words people read in History and on the component. |
 | `named` | false |  | Leave out: only an acceptance stored before it named its instance carries it. |
@@ -411,9 +411,9 @@ Example input:
 
 ## component.unacceptContrast
 
-Take back the acceptance of a pair on a component, named by the component's own node ids: the next write that changes the pair on a page judges it again. Like component.acceptContrast, it is the site administrator's alone; an agent cannot send it. Refused: `op_target` (the pair is not accepted).
+Take back the acceptance of a pair on a component, named by the component's own node ids: the next write that changes the pair on a page judges it again. Like component.acceptContrast, it is the site administrator's: an agent sends it only when its token holds the contrast grant (Account › Agents) and its role is admin. Refused: `op_target` (the pair is not accepted).
 
-- **op**; class `contrast` (a person: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `contrast` (a person: Administrator, Workspace owner; an agent with the contrast grant: Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 
 | Input | Type | Required | Says |
 |---|---|---|---|
@@ -445,6 +445,7 @@ Put an acceptance back on a component as it was: the undo of component.unacceptC
 | `record` › `at` | string (min 1, max 40) | yes |  |
 | `record` › `reason` | string (min 1, max 500) | yes |  |
 | `record` › `measured` | string (min 1, max 100) | yes |  |
+| `record` › `grounds` | string (min 1, max 100)[] (≤64) |  |  |
 
 Example input:
 

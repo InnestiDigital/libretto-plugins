@@ -12,9 +12,9 @@ Il plugin contiene:
 - il piccolo server locale `libretto-files`, che carica nella libreria Media le immagini, i PDF e i video che hai sul computer, i file dei font nel sito e un file del design system (Tokens Studio, DTCG, variabili di Figma) nel design system del sito (serve Node 18 o successivo);
 - sei skill che insegnano a Claude come lavorare su Libretto:
   - `libretto-editing`: testi, stili, sezioni e preset, componenti, immagini, header e footer, menu, collezioni, traduzioni, animazioni; ogni passo si annulla da solo;
-  - `libretto-design-system`: token, temi, varianti, mixin, breakpoint e font, con il controllo del contrasto che corregge o rifiuta un testo poco leggibile;
-  - `libretto-visual-check`: guarda la pagina prima e dopo, con gli screenshot del server o in Chrome, su desktop e telefono;
-  - `libretto-admin-browser`: quando una cosa spetta a una persona (le impostazioni email, un contrasto da accettare, un file oltre i 20 MB), apre nel tuo Chrome il punto dell'admin dove farla e ti dice cosa fare; controlla anche il sito pubblico;
+  - `libretto-design-system`: token, temi, varianti, mixin, breakpoint e font, con il controllo del contrasto che segnala i testi poco leggibili;
+  - `libretto-visual-check`: guarda la pagina prima e dopo, con gli screenshot del server (anche con scroll, interazioni e catture temporizzate) o in Chrome, su desktop e telefono;
+  - `libretto-admin-browser`: quando una cosa spetta a una persona (le impostazioni email, un contrasto da accettare senza permesso dedicato, un file oltre i 20 MB), apre nel tuo Chrome il punto dell'admin dove farla e ti dice cosa fare; controlla anche il sito pubblico;
   - `libretto-publish`: pubblicare, rendere live una versione salvata o tornare a una precedente, solo quando lo dici tu;
   - `libretto-report-issue`: apre una segnalazione per il team di Libretto quando qualcosa manca o non funziona;
 - le ricette passo passo (`plugins/libretto/reference/recipes/`) e il riferimento di tutte le operazioni (`plugins/libretto/reference/operations/`).
@@ -117,7 +117,7 @@ Nell'admin, **Account › Agenti**: nel menu «…» del token scegli **Revoca**
 - Questo plugin è per Claude Code (include il server locale `libretto-files`). Su Claude Desktop e claude.ai puoi collegare Libretto direttamente come connettore MCP remoto con login OAuth 2.1 puntando a `https://librettocms.com/api/mcp` e approvando l'accesso nel browser.
 - Claude fa quello che il tuo ruolo permette sul sito: un Content author cambia testi, pagine, sezioni e collezioni; un Designer anche la struttura, le lingue e le impostazioni; un Administrator anche il design system e le integrazioni. Un rifiuto dice chi può farlo.
 - I messaggi dei moduli e i dettagli dei membri sono bloccati di base su ogni token e connessione OAuth (`token_visitor_data_denied`): una persona può attivarli sul singolo token in **Account › Agenti**.
-- Alcune cose le fa solo una persona, qualunque sia il ruolo: le impostazioni email del sito (Impostazioni › Email), accettare un contrasto poco leggibile (Editor › Controlli), le persone e i token (Account), eliminare un sito, esportare i messaggi dei moduli. Claude ti dà il link.
+- Alcune cose le fa solo una persona, qualunque sia il ruolo: le impostazioni email del sito (Impostazioni › Email), le persone e i token (Account), eliminare un sito, esportare i messaggi dei moduli. Accettare un contrasto poco leggibile (Editor › Controlli) spetta a un amministratore, oppure a un token da amministratore con il permesso contrasto abilitato in **Account › Agenti**. Claude ti dà il link.
 - Claude pubblica o torna indietro solo quando lo dici tu.
 
 ---
@@ -132,9 +132,9 @@ The plugin holds:
 - the small local `libretto-files` server, which uploads images, PDFs and videos from your computer into the Media library, font files into the site, and a design system file (Tokens Studio, DTCG, Figma variables) into the site's design system (needs Node 18 or later);
 - six skills that teach Claude how to work on Libretto:
   - `libretto-editing`: texts, styles, sections and presets, components, images, header and footer, menus, collections, translations, motion; each step can be undone on its own;
-  - `libretto-design-system`: tokens, themes, variants, mixins, breakpoints and fonts, with the contrast check that corrects or refuses hard-to-read text;
-  - `libretto-visual-check`: looks at the page before and after, with the server's screenshots or in Chrome, at desktop and phone width;
-  - `libretto-admin-browser`: when something is a person's to do (the email settings, accepting a contrast, a file over 20 MB), opens the admin place for it in your Chrome and tells you what to do there; and checks the public site;
+  - `libretto-design-system`: tokens, themes, variants, mixins, breakpoints and fonts, with the contrast check that reports hard-to-read text;
+  - `libretto-visual-check`: looks at the page before and after, with the server's screenshots (including scroll+crop, interactions and timed captures) or in Chrome, at desktop and phone width;
+  - `libretto-admin-browser`: when something is a person's to do (the email settings, accepting a contrast without the contrast grant, a file over 20 MB), opens the admin place for it in your Chrome and tells you what to do there; and checks the public site;
   - `libretto-publish`: publishing, making a saved version live or going back to an earlier one, only when you say so;
   - `libretto-report-issue`: opens a ticket for the Libretto team when something is missing or broken;
 - step-by-step recipes (`plugins/libretto/reference/recipes/`) and a reference of every operation (`plugins/libretto/reference/operations/`).
@@ -237,7 +237,7 @@ In the admin, **Account › Agents**: in the token's "…" menu, choose **Revoke
 - This plugin is for Claude Code (including the local `libretto-files` upload server). Claude Desktop and claude.ai can also connect directly to `https://librettocms.com/api/mcp` via Libretto's OAuth 2.1 browser sign-in connector.
 - Claude does what your role allows on the site: a Content author changes texts, pages, sections and collections; a Designer also the structure, the languages and the settings; an Administrator also the design system and the integrations. A refusal says who can do it.
 - Visitor form messages and member details are blocked by default on every token and OAuth grant (`token_visitor_data_denied`): a person can opt in per token in **Account › Agents**.
-- Some things only a person does, whatever the role: the site's email settings (Settings › Email), accepting hard-to-read contrast (Editor › Checks), people and tokens (Account), deleting a site, downloading form messages. Claude gives you the link.
+- Some things only a person does, whatever the role: the site's email settings (Settings › Email), people and tokens (Account), deleting a site, downloading form messages. Accepting hard-to-read contrast (Editor › Checks) is an administrator's, or an admin token with the contrast grant enabled in **Account › Agents**. Claude gives you the link.
 - Claude publishes or goes back only when you say so.
 
 ### How it is built

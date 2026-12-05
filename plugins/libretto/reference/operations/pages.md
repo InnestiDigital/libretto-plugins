@@ -56,7 +56,7 @@ Frame a page with one of the site's layouts, with that layout's variant, props a
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `pageId` | uuid | yes | The page's id, as the site read lists its pages. |
-| `layout` | { key: string, variant?: Record<string, string>, props?: Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>>, overrides?: Record<string, { style?: Record<string, Record<string, …>>, props?: Record<string, … \| … \| … \| … \| … \| …> }> } \| null | yes |  |
+| `layout` | { key: string, variant?: Record<string, string>, props?: Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>>, overrides?: Record<string, { style?: Record<string, Record<string, …>>, props?: Record<string, … \| … \| … \| … \| … \| …> }>, theme?: string (min 1, … (the whole schema: discover_operations with names) | yes |  |
 
 Example inputs:
 
@@ -65,6 +65,9 @@ Example inputs:
 ```
 ```json
 {"pageId":"be000742-3ff0-4d5e-a56b-6c728a8851f7","layout":{"key":"layout.default","overrides":{"lyroot00":{"style":{"base":{"background-color":{"$token":"color.bg.page-alt"}}}}}}}
+```
+```json
+{"pageId":"be000742-3ff0-4d5e-a56b-6c728a8851f7","layout":{"key":"layout.default","theme":"light"}}
 ```
 
 ## page.create

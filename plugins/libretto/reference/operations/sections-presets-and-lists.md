@@ -85,7 +85,7 @@ Set or clear one of the site's presets whole: a saved part a person inserts copi
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `key` | string | yes | The preset's key: lower-case words joined by -, up to 64 characters (the sections read lists the site's presets). |
-| `preset` | { kind: "part", label: string (min 1, max 80), description?: string (max 280), section: boolean, region?: string, part: { root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, theme?: …, mixins?: …, d… (the whole schema: discover_operations with names) | yes | The preset whole (kind part); null clears it. |
+| `preset` | { kind: "part", label: string (min 1, max 80), description?: string (max 280), section: boolean, region?: string, part: { root: string, nodes: Record<string, { name?: …, style?: …, attrs?: …, anchor?: …, hidden?: …, showOn?: …, audience?: …, locked?: …, meta?: …, drag?: …, mark?: …, shared?: …, itemPart?: …, theme?: …,… (the whole schema: discover_operations with names) | yes | The preset whole (kind part); null clears it. |
 
 Example inputs:
 
