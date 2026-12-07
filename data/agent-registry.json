@@ -458,6 +458,12 @@
             "minimum": 320,
             "maximum": 2560
           },
+          "format": {
+            "description": "On a canvas page: one of its formats, by key; the capture takes that format's size.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
           "locale": {
             "description": "One of the site's languages (site_context.locales); absent: the main one.",
             "type": "string",
@@ -666,6 +672,12 @@
             "type": "integer",
             "minimum": 320,
             "maximum": 2560
+          },
+          "format": {
+            "description": "On a canvas page: one of its formats, by key; the capture takes that format's size.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           },
           "locale": {
             "description": "One of the site's languages (site_context.locales); absent: the main one.",
@@ -20961,6 +20973,18 @@
                               "maxLength": 120
                             }
                           },
+                          "help": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            }
+                          },
                           "type": {
                             "type": "string",
                             "enum": [
@@ -20986,6 +21010,11 @@
                               "minLength": 1,
                               "maxLength": 80
                             }
+                          },
+                          "maxLength": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
                           },
                           "default": {
                             "$ref": "#/$defs/__schema19"
@@ -23386,7 +23415,7 @@
                 }
               ]
             },
-            "description": "Props by name, null to clear one: `name` (the part's own name in the editor), `href` (`/contatti`, `https://example.org`, `#servizi`), `target` (`_blank`), `src` (`{ $media: <media id> }`) and `alt` on a picture, `poster` on a video, `anchor` (the id a `#` link reaches), `surface` (light, dark, media), `fit` (`{ width: '100%' }`: the font size that makes one line that wide), `split` (`words` or `chars`: each word or letter its own piece, styled `sp:word`/`sp:char`, which a track targets as `{ node, split }`) and `splitRandom` (`{ seed, count }`: `--rand-1`… on each piece, -1 to 1), `splitValues` (`{ dx: [0, -48, 96] }`: piece k holds `--val-dx: list[k]`, in reading order), `itemPart` (a word: what the node is in its list item, a track moving it in every item as `{ node: <list>, each: <part> }`), `viewBox` on a vector, `config` on a widget (its settings whole: a map's markers, route and tiles, a form's, a search's, a QR code's or a document viewer's options, a shader's `source` and `params`; keep each map marker's `id`, one written without gets one, so its translations follow it when markers move and go with it when it goes, undo putting them back). A shader's `source` is GLSL ES 1.00 helpers and `void main()` writing `gl_FragColor`, without `#` or `uniform`: the module declares `u_resolution`, `u_scale` and `u_<param>` per param (`float` or `color`, read from `--sh-<param>` in the part's style, which a track animates); where GPUs have only mediump a device-pixel lattice jitters past about 1024 px. In a repeat's template a value may read the item: `{ $item: 'cover' }`, `{ $bind: 'item.$url' }`."
+            "description": "Props by name, null to clear one: `name` (the part's own name in the editor), `href` (`/contatti`, `https://example.org`, `#servizi`), `target` (`_blank`), `src` (`{ $media: <media id> }`) and `alt` on a picture, `poster` on a video, `anchor` (the id a `#` link reaches), `surface` (light, dark, media), `fit` (`{ width: '100%' }`: the font size that makes one line that wide), `split` (`words` or `chars`: each word or letter its own piece, styled `sp:word`/`sp:char`, which a track targets as `{ node, split }`) and `splitRandom` (`{ seed, count }`: `--rand-1`… on each piece, -1 to 1), `splitValues` (`{ dx: [0, -48, 96] }`: piece k holds `--val-dx: list[k]`, in reading order), `itemPart` (a word: what the node is in its list item, a track moving it in every item as `{ node: <list>, each: <part> }`), `viewBox` on a vector, `config` on a widget (its settings whole: a map's markers, route and tiles, a form's, a search's, a QR code's or a document viewer's options, a shader's `source` and `params`; keep each map marker's `id`, one written without gets one, so its translations follow it when markers move and go with it when it goes, undo putting them back). A shader's `source` is GLSL ES 1.00 helpers and `void main()` writing `gl_FragColor`, without `#` or `uniform`: the module declares `u_resolution`, `u_scale` and `u_<param>` per param (`float` or `color`, read from `--sh-<param>` in the part's style, which a track animates); where GPUs have only mediump a device-pixel lattice jitters past about 1024 px. The first 16 shader parts of a page draw, at most 4 in one frame. In a repeat's template a value may read the item: `{ $item: 'cover' }`, `{ $bind: 'item.$url' }`."
           }
         },
         "required": [
@@ -39666,7 +39695,7 @@
       "kind": "change",
       "class": "content",
       "who": "Content author, Designer, Administrator, Workspace owner",
-      "description": "Set or clear one prop of a component instance or embedded surface view: the words, picture, link or choice it shows from it. null clears it, and the component or surface default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type and choices (`prop_value`); refused for a node that is neither an instance nor a view (`invalid_input`).",
+      "description": "Set or clear one prop of a component instance or embedded surface view: the words, picture, link or choice it shows from it. null clears it, and the component or surface default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type, choices (`prop_value`) and limits (`prop_limit`); refused for a node that is neither an instance nor a view (`invalid_input`).",
       "undoable": true,
       "dryRun": true,
       "words": [
@@ -60180,6 +60209,18 @@
                               "maxLength": 120
                             }
                           },
+                          "help": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            }
+                          },
                           "type": {
                             "type": "string",
                             "enum": [
@@ -60205,6 +60246,11 @@
                               "minLength": 1,
                               "maxLength": 80
                             }
+                          },
+                          "maxLength": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
                           },
                           "default": {
                             "$ref": "#/$defs/__schema16"
@@ -69744,6 +69790,18 @@
                         "maxLength": 120
                       }
                     },
+                    "help": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -69769,6 +69827,11 @@
                         "minLength": 1,
                         "maxLength": 80
                       }
+                    },
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
                     },
                     "default": {
                       "$ref": "#/$defs/__schema10"
@@ -81653,6 +81716,18 @@
                         "maxLength": 120
                       }
                     },
+                    "help": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -81678,6 +81753,11 @@
                         "minLength": 1,
                         "maxLength": 80
                       }
+                    },
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
                     },
                     "default": {
                       "$ref": "#/$defs/__schema10"
@@ -86007,6 +86087,18 @@
                     "maxLength": 120
                   }
                 },
+                "help": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
                 "type": {
                   "type": "string",
                   "enum": [
@@ -86032,6 +86124,11 @@
                     "minLength": 1,
                     "maxLength": 80
                   }
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
                 },
                 "default": {
                   "$ref": "#/$defs/__schema0"
@@ -100297,6 +100394,18 @@
                             "maxLength": 120
                           }
                         },
+                        "help": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                          },
+                          "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          }
+                        },
                         "type": {
                           "type": "string",
                           "enum": [
@@ -100322,6 +100431,11 @@
                             "minLength": 1,
                             "maxLength": 80
                           }
+                        },
+                        "maxLength": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
                         },
                         "default": {
                           "$ref": "#/$defs/__schema16"
@@ -133093,6 +133207,18 @@
                             "maxLength": 120
                           }
                         },
+                        "help": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                          },
+                          "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          }
+                        },
                         "type": {
                           "type": "string",
                           "enum": [
@@ -133118,6 +133244,11 @@
                             "minLength": 1,
                             "maxLength": 80
                           }
+                        },
+                        "maxLength": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
                         },
                         "default": {
                           "$ref": "#/$defs/__schema17"
@@ -135160,6 +135291,10 @@
             "description": "Leave it out: only a step stored before pages said which node holds their sections carries false.",
             "type": "boolean",
             "const": false
+          },
+          "canvasHeading": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -136783,6 +136918,180 @@
           "id",
           "rule"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "guideline.setBrief",
+      "kind": "change",
+      "class": "design",
+      "who": "Administrator, Workspace owner",
+      "description": "Record answers of the site brief a new site asks for before it is built: who it is for (audience), its tone, the look the person picked, a site they like (reference) and the logo. Each choice is an id from the `brief` read; the purpose is the site description (settings.setGeneral siteDescription). Send only the answers you have; null clears one. While the brief is incomplete an agent's other writes are refused with `brief.incomplete`. Refused: `invalid_input` (an id outside the catalogue).",
+      "undoable": true,
+      "dryRun": true,
+      "words": [],
+      "examples": [
+        {
+          "audience": {
+            "pick": "local-customers",
+            "line": "Famiglie del quartiere"
+          },
+          "tone": [
+            "warm",
+            "friendly"
+          ]
+        },
+        {
+          "look": "warm-earthy",
+          "reference": {
+            "none": true
+          },
+          "logo": {
+            "none": true
+          }
+        }
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "audience": {
+            "description": "Who the site is for: `pick`, an audience id from the `brief` read, and an optional `line` (up to 140 characters) in the person's words. null clears it.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "pick": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  }
+                },
+                "required": [
+                  "pick"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tone": {
+            "description": "Two or three tone ids from the `brief` read. null clears it.",
+            "anyOf": [
+              {
+                "minItems": 2,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "look": {
+            "description": "A look id from the `brief` read, the one the person picked after opening its example. null clears it.",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference": {
+            "description": "A site the person likes, `{ url }` (https), or `{ none: true }`. null clears it.",
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "none": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "none"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo": {
+            "description": "The logo, `{ mediaId }` of an uploaded picture, or `{ none: true }` for none yet. null clears it.",
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mediaId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "mediaId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "none": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "none"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
         "additionalProperties": false
       }
     },
@@ -155644,7 +155953,7 @@
       "kind": "change",
       "class": "design",
       "who": "Administrator, Workspace owner",
-      "description": "Set a canvas page's surface whole: the formats it is drawn in, its master format and the outputs built when the site is published. The master is the format its base styles are written for; the others override them in fmt:<key> scopes. Each output is a format and an output profile. Refused: `surface.canvas` (the page is not a canvas), `surface.formats` (a format or profile the site does not have), `scope.format` (a format dropped while the canvas still styles it), `unknown_page`. Findings: `output.ink`, a warning for each colour it paints with no print ink when one of its outputs prints.",
+      "description": "Set a canvas page's surface whole: the formats it is drawn in, its master format, the outputs built when the site is published, and its `props` and `values` (replacing both too; use `surface.setProps` to edit fields alone). The master is the format its base styles are written for; the others override them in fmt:<key> scopes. Each output is a format and an output profile. Refused: `surface.canvas` (the page is not a canvas), `surface.formats` (a format or profile the site does not have), `scope.format` (a format dropped while the canvas still styles it), `unknown_page`. Findings: `output.ink`, a warning for each colour it paints with no print ink when one of its outputs prints; `surface.dropped`, a warning when omitting `props` or `values` drops stored fields or sample values.",
       "undoable": true,
       "dryRun": true,
       "words": [
@@ -155754,6 +156063,18 @@
                         "maxLength": 120
                       }
                     },
+                    "help": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -155779,6 +156100,11 @@
                         "minLength": 1,
                         "maxLength": 80
                       }
+                    },
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
                     },
                     "default": {
                       "$ref": "#/$defs/__schema0"
@@ -156311,9 +156637,9 @@
     {
       "name": "surface.setProp",
       "kind": "change",
-      "class": "content",
-      "who": "Content author, Designer, Administrator, Workspace owner",
-      "description": "Set or clear one declared surface prop on a canvas page (`surface.values` in the default locale, or `l10n` in another locale). Content authors use this in Studio to fill in a canvas without layout permissions. Refused with `unknown_page`, `output.notCanvas`, `surface.prop`, `prop_value`, or `l10n.locale`.",
+      "class": "structure",
+      "who": "Designer, Administrator, Workspace owner",
+      "description": "Set or clear one declared surface prop on a canvas page (`surface.values` in the default locale, or `l10n` in another locale). Canvas authors (`structure`) use this in Studio to edit a canvas design's sample values. Refused with `unknown_page`, `output.notCanvas`, `surface.prop`, `prop_value`, `prop_limit`, or `l10n.locale`.",
       "undoable": true,
       "dryRun": true,
       "words": [
@@ -156399,6 +156725,629 @@
                 },
                 "additionalProperties": {
                   "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "surface.setProps",
+      "kind": "change",
+      "class": "design",
+      "who": "Administrator, Workspace owner",
+      "description": "Replace a canvas page's declared fields (`surface.props`) whole without touching formats, master, outputs, or unrelated sample values. An empty list removes `surface.props`. Drops sample values and translations for removed fields or values rejected by a field's new type; values over a tightened `maxLength` stay. Refused with `unknown_page`, `output.notCanvas`, `op_target`, `definition.bind`, or `view.props`.",
+      "undoable": true,
+      "dryRun": true,
+      "words": [
+        "output"
+      ],
+      "examples": [
+        {
+          "pageId": "c4a1e7d2-5b3f-4e8a-9d06-7f2b1c3e5a90",
+          "value": []
+        }
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The canvas page's id."
+          },
+          "value": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+                },
+                "label": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "help": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "boolean",
+                    "enum",
+                    "asset",
+                    "link",
+                    "token",
+                    "data",
+                    "json",
+                    "component",
+                    "richtext"
+                  ]
+                },
+                "choices": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "default": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "from": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "pattern": "^(site|settings|navigation)(\\/[A-Za-z0-9][A-Za-z0-9._-]*)+$"
+                },
+                "bind": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "node": {
+                        "type": "string",
+                        "pattern": "^[0-9a-z]{8}$",
+                        "description": "A node id: 8 characters of a-z and 0-9, unique in its tree (read them in page/<pageId> and node/<pageId>?node=<nodeId>). A node you add takes an id you make up that its tree does not hold yet."
+                      },
+                      "prop": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+                      },
+                      "format": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "number"
+                              },
+                              "pad": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 21
+                              },
+                              "fraction": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 20
+                              },
+                              "offset": {
+                                "type": "integer",
+                                "minimum": -1000,
+                                "maximum": 1000
+                              },
+                              "grouping": {
+                                "type": "boolean"
+                              },
+                              "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "display": {
+                                "type": "string",
+                                "enum": [
+                                  "symbol",
+                                  "narrowSymbol",
+                                  "code",
+                                  "name"
+                                ]
+                              },
+                              "percent": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "compact": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "date"
+                              },
+                              "date": {
+                                "type": "string",
+                                "enum": [
+                                  "short",
+                                  "medium",
+                                  "long",
+                                  "full"
+                                ]
+                              },
+                              "time": {
+                                "type": "string",
+                                "enum": [
+                                  "short",
+                                  "medium",
+                                  "long",
+                                  "full"
+                                ]
+                              },
+                              "parts": {
+                                "type": "object",
+                                "properties": {
+                                  "year": {
+                                    "type": "string",
+                                    "enum": [
+                                      "numeric",
+                                      "2-digit"
+                                    ]
+                                  },
+                                  "month": {
+                                    "type": "string",
+                                    "enum": [
+                                      "numeric",
+                                      "2-digit",
+                                      "short",
+                                      "long",
+                                      "narrow"
+                                    ]
+                                  },
+                                  "day": {
+                                    "type": "string",
+                                    "enum": [
+                                      "numeric",
+                                      "2-digit"
+                                    ]
+                                  },
+                                  "weekday": {
+                                    "type": "string",
+                                    "enum": [
+                                      "short",
+                                      "long",
+                                      "narrow"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "zone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "separator": {
+                                "type": "string",
+                                "maxLength": 8
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "plural"
+                              },
+                              "forms": {
+                                "type": "object",
+                                "properties": {
+                                  "zero": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "one": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "two": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "few": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "many": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "other": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  }
+                                },
+                                "required": [
+                                  "other"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "number": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "number"
+                                  },
+                                  "pad": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 21
+                                  },
+                                  "fraction": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 20
+                                  },
+                                  "offset": {
+                                    "type": "integer",
+                                    "minimum": -1000,
+                                    "maximum": 1000
+                                  },
+                                  "grouping": {
+                                    "type": "boolean"
+                                  },
+                                  "currency": {
+                                    "type": "string",
+                                    "pattern": "^[A-Z]{3}$"
+                                  },
+                                  "display": {
+                                    "type": "string",
+                                    "enum": [
+                                      "symbol",
+                                      "narrowSymbol",
+                                      "code",
+                                      "name"
+                                    ]
+                                  },
+                                  "percent": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "compact": {
+                                    "type": "boolean",
+                                    "const": true
+                                  }
+                                },
+                                "required": [
+                                  "kind"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "forms"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "list"
+                              },
+                              "join": {
+                                "type": "string",
+                                "enum": [
+                                  "and",
+                                  "or",
+                                  "unit"
+                                ]
+                              },
+                              "width": {
+                                "type": "string",
+                                "enum": [
+                                  "long",
+                                  "short",
+                                  "narrow"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "case"
+                              },
+                              "to": {
+                                "type": "string",
+                                "enum": [
+                                  "upper",
+                                  "lower",
+                                  "sentence"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "href"
+                              },
+                              "scheme": {
+                                "type": "string",
+                                "enum": [
+                                  "mailto",
+                                  "tel"
+                                ]
+                              },
+                              "into": {
+                                "type": "string",
+                                "minLength": 8,
+                                "maxLength": 300,
+                                "allOf": [
+                                  {
+                                    "pattern": "\\{value\\}"
+                                  },
+                                  {
+                                    "pattern": "^(?:https?:\\/\\/[^/?#{}\\s]+[/?]|mailto:|\\/(?!\\/))[^\\s]*$"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "map"
+                              },
+                              "cases": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "additionalProperties": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                }
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "cases"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "node",
+                      "prop"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "type",
+                "bind"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The surface's declared fields in order (at most 50, names unique; [] removes `surface.props`)."
+          },
+          "restoreValues": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "restoreL10n": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\\d{3}))?$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 400,
+                "pattern": "^(\\/([^~/]|~[01])*)+$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "v": {
+                    "$ref": "#/$defs/__schema2"
+                  },
+                  "src": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$"
+                  },
+                  "from": {
+                    "$ref": "#/$defs/__schema2"
+                  }
+                },
+                "required": [
+                  "v",
+                  "src"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "required": [
+          "pageId",
+          "value"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          },
+          "__schema1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema1"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema1"
+                }
+              }
+            ]
+          },
+          "__schema2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema2"
                 }
               }
             ]
@@ -159500,8 +160449,8 @@
     },
     {
       "name": "output.render",
-      "class": "content",
-      "who": "Content author, Designer, Administrator, Workspace owner",
+      "class": "structure",
+      "who": "Designer, Administrator, Workspace owner",
       "confirm": "none",
       "dryRun": true,
       "limit": "30 output renders a minute per token",
@@ -159725,6 +160674,15 @@
                 "type": "string"
               },
               "label": {
+                "type": "string"
+              },
+              "nodeId": {
+                "type": "string"
+              },
+              "cause": {
+                "type": "string"
+              },
+              "field": {
                 "type": "string"
               }
             },
@@ -160848,6 +161806,10 @@
           },
           "next": {
             "type": "string"
+          },
+          "brief": {
+            "type": "string",
+            "const": "needed"
           }
         },
         "required": [
@@ -160957,6 +161919,10 @@
           },
           "next": {
             "type": "string"
+          },
+          "brief": {
+            "type": "string",
+            "const": "needed"
           }
         },
         "required": [
@@ -161437,6 +162403,53 @@
       "uri": "libretto://site/<siteId>/reports"
     }
   ],
+  "reads": [
+    "site",
+    "page",
+    "node",
+    "definition",
+    "translations",
+    "texts",
+    "contrast",
+    "motion",
+    "history",
+    "tokens",
+    "seo",
+    "pickers",
+    "brief",
+    "data",
+    "versions",
+    "version-changes",
+    "item-history",
+    "media-space",
+    "pages",
+    "navigation",
+    "settings",
+    "redirects",
+    "sections",
+    "media",
+    "media-uses",
+    "forms",
+    "design",
+    "design-export",
+    "member-roles",
+    "glance",
+    "style",
+    "part",
+    "part-settings",
+    "findings",
+    "site-findings",
+    "site-contrast",
+    "page-layout",
+    "version-pages",
+    "page-restore",
+    "version-screenshots",
+    "speed",
+    "outputs",
+    "document",
+    "motion-why",
+    "mixin"
+  ],
   "places": [
     "overview",
     "pages",
@@ -161450,6 +162463,7 @@
     "history",
     "settings",
     "settings.general",
+    "settings.brief",
     "settings.languages",
     "settings.seo",
     "settings.redirects",
@@ -162919,6 +163933,102 @@
       ]
     },
     {
+      "code": "piece.unknown",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This piece no longer exists."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.stale",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This piece was saved elsewhere since you opened it."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.design",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This design is not published."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.value",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This design no longer has the field “<field>”."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.tooLarge",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "The contents of this piece are over 1 KB."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.tooMany",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This site holds 1 pieces, the most it can. Delete one to make another."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.storageFull",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This site reached its 1 GB limit for piece files. Delete older pieces to build another."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
+      "code": "piece.stageFailed",
+      "kinds": [
+        "said"
+      ],
+      "says": [
+        "This file could not be prepared. Ask the person who manages this design."
+      ],
+      "from": [
+        "shared/said/en.ts"
+      ]
+    },
+    {
       "code": "mcp_token_missing",
       "kinds": [
         "token"
@@ -163273,6 +164383,18 @@
       ],
       "from": [
         "packages/core/src/doc4/settingsOps.ts"
+      ]
+    },
+    {
+      "code": "brief.incomplete",
+      "kinds": [
+        "refusal"
+      ],
+      "says": [
+        "This new site needs its brief before it is built: ask the person <FIELD_OF_RULE[next]>, then record it (read `brief` for the questions and choices). Missing: <missing.join(', ')>."
+      ],
+      "from": [
+        "packages/core/src/doc4/brief.ts"
       ]
     },
     {
@@ -163942,6 +165064,43 @@
       ]
     },
     {
+      "code": "format_needed",
+      "kinds": [
+        "refusal"
+      ],
+      "says": [
+        "Page <pageId> is a canvas: name one of its formats in \"format\": <formats.join(', ')>."
+      ],
+      "from": [
+        "server/services/core/preview/draftShot.ts"
+      ]
+    },
+    {
+      "code": "format_too_large",
+      "kinds": [
+        "refusal"
+      ],
+      "says": [
+        "Format \"<format>\" is <width> x <height> px; a capture takes at most 2560 x 8000 px. Build the output and read the file (output.render)."
+      ],
+      "from": [
+        "server/services/core/preview/draftShot.ts"
+      ]
+    },
+    {
+      "code": "format_unknown",
+      "kinds": [
+        "refusal"
+      ],
+      "says": [
+        "Page <pageId> is not a canvas: leave \"format\" out.",
+        "Page <pageId> has no format \"<format>\"; its formats are <formats.join(', ')>."
+      ],
+      "from": [
+        "server/services/core/preview/draftShot.ts"
+      ]
+    },
+    {
       "code": "format.exists",
       "kinds": [
         "refusal"
@@ -164102,6 +165261,7 @@
         "refusal"
       ],
       "says": [
+        "<field>: \"<id>\" is not in the catalogue; read `brief` for the choices",
         "the stored guidelines are not rules; they are left as they are",
         "the blob is <each.file.blob.contentType>, the file <each.file.contentType>",
         "the definition key differs",
@@ -164136,6 +165296,7 @@
         "<definition.name><| v<asked> read as v<definition.v>>: <message>"
       ],
       "from": [
+        "packages/core/src/doc4/brief.ts",
         "packages/core/src/doc4/discover.ts",
         "packages/core/src/doc4/mediaOps.ts",
         "packages/core/src/doc4/opsComponent.ts",
@@ -164191,6 +165352,7 @@
         "<[...needs, ...wrong].join('; ')>. For example: <JSON.stringify(example)>.",
         "<each.name> requires <each.confirm> confirmation: confirmed [\"<each.confirm>\"]",
         "<doors.map(each => each.name).join(', ')> runs alone in its batch: send it in a batch of its own",
+        "invalid_locale",
         "The act refused its input",
         "<call.name> requires <definition.confirm> confirmation",
         "Slug must be lowercase alphanumeric with single hyphens",
@@ -164202,6 +165364,7 @@
         "server/services/core/agent/agentDesign.ts",
         "server/services/core/agent/agentOutputs.ts",
         "server/services/core/agent/doors.ts",
+        "server/services/core/pieces/pieces.ts",
         "server/services/platform/acts/runner.ts",
         "server/services/platform/acts/site.ts",
         "server/services/platform/errors.ts"
@@ -165007,7 +166170,9 @@
         "<id> is not a part of a frame of the page",
         "no node <source.node> on page <source.page>",
         "<to.parent> is not a frame of the page",
-        "That part is no longer on the page. Nothing was changed."
+        "That part is no longer on the page. Nothing was changed.",
+        "surface prop <name> already accepts a value without restoration",
+        "surface translation <pointer> cannot be restored onto unchanged prop"
       ],
       "from": [
         "packages/core/src/doc4/audienceOps.ts",
@@ -165023,7 +166188,8 @@
         "packages/core/src/doc4/presetOps.ts",
         "packages/core/src/doc4/sectionKinds.ts",
         "packages/core/src/doc4/sectionOps.ts",
-        "packages/core/src/doc4/slotOps.ts"
+        "packages/core/src/doc4/slotOps.ts",
+        "packages/core/src/doc4/viewOps.ts"
       ]
     },
     {
@@ -165399,6 +166565,19 @@
       ]
     },
     {
+      "code": "prop_limit",
+      "kinds": [
+        "refusal"
+      ],
+      "says": [
+        "prop <prop> of <label> takes at most <fault.max> characters (<fault.actual> given)",
+        "prop <prop> of <label> takes one of its allowed values"
+      ],
+      "from": [
+        "packages/core/src/doc4/propValues.ts"
+      ]
+    },
+    {
       "code": "prop_value",
       "kinds": [
         "refusal"
@@ -165634,12 +166813,12 @@
         "refusal"
       ],
       "says": [
+        "Nothing is read as <uri>: no such page, part, component, collection, file or version",
         "No output artefact <hash> on site <siteId> (<uri>)",
-        "No live version exists yet for <uri>",
         "No output artefact built yet for <uri>",
+        "No live version exists yet for <uri>",
         "Output artefact blob missing for <uri>",
-        "No picture is read as <uri>: no such version, or no picture of that page was taken (version-screenshots/<version> lists them)",
-        "Nothing is read as <uri>: no such page, part, component, collection, file or version"
+        "No picture is read as <uri>: no such version, or no picture of that page was taken (version-screenshots/<version> lists them)"
       ],
       "from": [
         "server/services/core/agent/agentOutputs.ts",
@@ -165972,7 +167151,6 @@
         "The documents changed after the supplied revisions",
         "a written path moved since the base revision, and the batch changes something there that changed since",
         "The site changed while this was being saved. Read it again and repeat the change.",
-        "The site moved to revision <view.revision> since it was read: read it again before naming a version of it.",
         "The site moved from revision <step.revision> to <view.revision> since it was read: read it again before undoing or redoing.",
         "The site was loaded again since it was read: read it again before changing it."
       ],
@@ -166008,6 +167186,18 @@
       ],
       "says": [
         "<titleOfPage(doc, input.pageId)> is not a canvas, so it is not drawn in formats. <NOTHING_SAVED> Make a canvas page for it."
+      ],
+      "from": [
+        "packages/core/src/doc4/outputOps.ts"
+      ]
+    },
+    {
+      "code": "surface.dropped",
+      "kinds": [
+        "finding"
+      ],
+      "says": [
+        "This surface leaves out “props” or “values”, so <droppedProps> fields and <droppedValues> sample values of this canvas were removed. Undo this step, or send both back as you read them."
       ],
       "from": [
         "packages/core/src/doc4/outputOps.ts"

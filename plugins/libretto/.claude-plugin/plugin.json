@@ -1,7 +1,7 @@
 {
   "name": "libretto",
   "displayName": "Libretto",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Edit a Libretto site on the core engine from Claude Code: the Libretto MCP server, a file uploader and skills for editing pages, the design system, visual checks, publishing and reporting issues. For sites on the old engine, use 0.5.x.",
   "author": {
     "name": "Innesti Digital"

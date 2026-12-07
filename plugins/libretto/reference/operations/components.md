@@ -36,7 +36,7 @@ Example input:
 
 ## instance.setProp
 
-Set or clear one prop of a component instance or embedded surface view: the words, picture, link or choice it shows from it. null clears it, and the component or surface default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type and choices (`prop_value`); refused for a node that is neither an instance nor a view (`invalid_input`).
+Set or clear one prop of a component instance or embedded surface view: the words, picture, link or choice it shows from it. null clears it, and the component or surface default shows. On a list of records (a `json` prop), keep each record's `id` (one without gets one): its translations follow it when records move, and go with it when it goes (undo puts them back). The value must fit the prop's type, choices (`prop_value`) and limits (`prop_limit`); refused for a node that is neither an instance nor a view (`invalid_input`).
 
 - **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "button".
@@ -211,7 +211,7 @@ Replace a component's props whole: each one's name, type, label per language, ch
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `key` | string | yes | The component's key, as the site read lists its definitions (`component.project-card`, `region.header`). |
-| `value` | ({ name: string, label?: Record<string, string (min 1, max 120)>, type: "text" \| "number" \| "boolean" \| "enum" \| "asset" \| "link" \| "token" \| "data" \| "json" \| "component" \| "richtext", choices?: string (min 1, max 80)[] (≤100), default?: string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Reco… (the whole schema: discover_operations with names) | yes | The props, in order: `{ name, type, label?, choices?, default?, bind }`; type text, number, boolean, enum, asset, link, token, data, json, component or richtext. |
+| `value` | ({ name: string, label?: Record<string, string (min 1, max 120)>, help?: Record<string, string (min 1, max 300)>, type: "text" \| "number" \| "boolean" \| "enum" \| "asset" \| "link" \| "token" \| "data" \| "json" \| "component" \| "richtext", choices?: string (min 1, max 80)[] (≤100), maxLength?: integer ≥1 ≤10000, default?: st… (the whole schema: discover_operations with names) | yes | The props, in order: `{ name, type, label?, choices?, default?, bind }`; type text, number, boolean, enum, asset, link, token, data, json, component or richtext. |
 
 Example input:
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 2026-12-07
+
+Synced with `splash-cms` `5ca551b67` (2026-12-07):
+
+- **Site brief (new skill `libretto-site-brief`, recipe `site-brief.md`):** a new site in a workspace that holds new sites to a brief starts unpublished, and an agent's writes other than the brief's own are refused with `brief.incomplete` until the person has answered: what the site is for (the site description), who it is for, two or three tones, a look picked after opening its example page, a site they like (or none) and the logo (or none yet). The skill asks one answer at a time from the `brief` read's catalogue, records them with `settings.setGeneral` and the new op `guideline.setBrief`, then adds the look's fonts and sends its token batch (`brief.apply`). Existing sites, copies and imports hold no brief. `site_context.brief` says the state; the person can answer in Admin › Settings › Brief.
+- **Registry & reference:** 8 tools, 168 ops, 36 doors, 10 person-only acts, 49 resources, 353 codes. Added `guideline.setBrief`, the unlisted `brief` read, the place `settings.brief` and the code `brief.incomplete`. The dump now names every read (`reads`), listed or not, and `check-names` accepts an unlisted read (`brief`, `mixin`).
+- **Routing:** `libretto-editing` sends a new site and a `brief.incomplete` refusal to the new skill; the README lists seven skills.
+
 ## [1.1.0] - 2026-12-06
 
 Synced with `splash-cms` `6de7fceaf` (2026-12-05):

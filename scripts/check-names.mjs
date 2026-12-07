@@ -64,7 +64,8 @@ const snakeWords = new Set([
   ...serverCodes.filter(code => !code.includes('.')),
 ])
 
-const reads = new Set(registry.resources.map(resource => resource.read))
+// A read may be named whether `resources` lists it or not (`brief`, `mixin`): the dump's `reads` holds every one.
+const reads = new Set([...registry.resources.map(resource => resource.read), ...(registry.reads ?? [])])
 const baseRevisions = registry.tools.find(tool => tool.name === 'apply_ops')?.inputSchema?.properties?.baseRevisions?.description ?? ''
 const leafRoots = new Set([...baseRevisions.matchAll(/`([a-zA-Z]+)\//g)].map(match => match[1]))
 

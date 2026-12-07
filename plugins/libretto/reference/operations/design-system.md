@@ -4,7 +4,7 @@
 
 Design tokens and the themes that read them, breakpoints, the site's guidelines, fonts (the upload doors and the ops they write), the contrast records (an administrator's, or an admin agent with the contrast grant), and a whole design system in or out as a file (design.import, design.export).
 
-[`token.set`](#tokenset) · [`font.add`](#fontadd) · [`font.addFaces`](#fontaddfaces) · [`font.remove`](#fontremove) · [`theme.set`](#themeset) · [`themeSet.set`](#themesetset) · [`guideline.set`](#guidelineset) · [`breakpoint.set`](#breakpointset) · [`breakpoint.rename`](#breakpointrename) · [`contrast.correct`](#contrastcorrect) · [`contrast.correctLayout`](#contrastcorrectlayout) · [`contrast.bypass`](#contrastbypass) · [`contrast.unbypass`](#contrastunbypass) · [`contrast.restoreBypass`](#contrastrestorebypass) · [`contrast.dropBypass`](#contrastdropbypass) · [`font.uploadFace`](#fontuploadface) · [`font.addGoogle`](#fontaddgoogle) · [`font.setFace`](#fontsetface) · [`design.import`](#designimport) · [`design.export`](#designexport) · [`contrast.requestAcceptance`](#contrastrequestacceptance) · [`contrast.requests`](#contrastrequests) · [`contrast.withdrawRequest`](#contrastwithdrawrequest) · [`contrast.acceptRequest`](#contrastacceptrequest)
+[`token.set`](#tokenset) · [`font.add`](#fontadd) · [`font.addFaces`](#fontaddfaces) · [`font.remove`](#fontremove) · [`theme.set`](#themeset) · [`themeSet.set`](#themesetset) · [`guideline.set`](#guidelineset) · [`guideline.setBrief`](#guidelinesetbrief) · [`breakpoint.set`](#breakpointset) · [`breakpoint.rename`](#breakpointrename) · [`contrast.correct`](#contrastcorrect) · [`contrast.correctLayout`](#contrastcorrectlayout) · [`contrast.bypass`](#contrastbypass) · [`contrast.unbypass`](#contrastunbypass) · [`contrast.restoreBypass`](#contrastrestorebypass) · [`contrast.dropBypass`](#contrastdropbypass) · [`font.uploadFace`](#fontuploadface) · [`font.addGoogle`](#fontaddgoogle) · [`font.setFace`](#fontsetface) · [`design.import`](#designimport) · [`design.export`](#designexport) · [`contrast.requestAcceptance`](#contrastrequestacceptance) · [`contrast.requests`](#contrastrequests) · [`contrast.withdrawRequest`](#contrastwithdrawrequest) · [`contrast.acceptRequest`](#contrastacceptrequest)
 
 ## token.set
 
@@ -145,6 +145,29 @@ Example inputs:
 ```
 ```json
 {"id":"motion-fixed","rule":null}
+```
+
+## guideline.setBrief
+
+Record answers of the site brief a new site asks for before it is built: who it is for (audience), its tone, the look the person picked, a site they like (reference) and the logo. Each choice is an id from the `brief` read; the purpose is the site description (settings.setGeneral siteDescription). Send only the answers you have; null clears one. While the brief is incomplete an agent's other writes are refused with `brief.incomplete`. Refused: `invalid_input` (an id outside the catalogue).
+
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+
+| Input | Type | Required | Says |
+|---|---|---|---|
+| `audience` | { pick: string (min 1, max 40), line?: string (min 1, max 140) } \| null |  | Who the site is for: `pick`, an audience id from the `brief` read, and an optional `line` (up to 140 characters) in the person's words. null clears it. |
+| `tone` | string (min 1, max 40)[] (≤3) \| null |  | Two or three tone ids from the `brief` read. null clears it. |
+| `look` | string (min 1, max 40) \| null |  | A look id from the `brief` read, the one the person picked after opening its example. null clears it. |
+| `reference` | { url: string (max 500) } \| { none: true } \| null |  | A site the person likes, `{ url }` (https), or `{ none: true }`. null clears it. |
+| `logo` | { mediaId: string (min 1, max 100) } \| { none: true } \| null |  | The logo, `{ mediaId }` of an uploaded picture, or `{ none: true }` for none yet. null clears it. |
+
+Example inputs:
+
+```json
+{"audience":{"pick":"local-customers","line":"Famiglie del quartiere"},"tone":["warm","friendly"]}
+```
+```json
+{"look":"warm-earthy","reference":{"none":true},"logo":{"none":true}}
 ```
 
 ## breakpoint.set

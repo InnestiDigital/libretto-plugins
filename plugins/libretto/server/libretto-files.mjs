@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const SERVER = { name: 'libretto-files', version: '1.1.0' }
+const SERVER = { name: 'libretto-files', version: '1.2.0' }
 const MiB = 1024 * 1024
 /** The most of a file one door call carries, as the doors say: a larger file goes up through the admin. */
 const MAX_CALL_BYTES = 20 * MiB

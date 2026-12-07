@@ -10,7 +10,8 @@ Il plugin contiene:
 
 - il server MCP `libretto`, che si collega a `https://librettocms.com/api/mcp` con il tuo token;
 - il piccolo server locale `libretto-files`, che carica nella libreria Media le immagini, i PDF e i video che hai sul computer, i file dei font nel sito e un file del design system (Tokens Studio, DTCG, variabili di Figma) nel design system del sito (serve Node 18 o successivo);
-- sei skill che insegnano a Claude come lavorare su Libretto:
+- sette skill che insegnano a Claude come lavorare su Libretto:
+  - `libretto-site-brief`: per un sito nuovo, chiede prima lo scopo, il pubblico, il tono, lo stile, un sito di riferimento e il logo, e poi applica lo stile scelto;
   - `libretto-editing`: testi, stili, sezioni e preset, componenti, immagini, header e footer, menu, collezioni, traduzioni, animazioni; ogni passo si annulla da solo;
   - `libretto-design-system`: token, temi, varianti, mixin, breakpoint e font, con il controllo del contrasto che segnala i testi poco leggibili;
   - `libretto-visual-check`: guarda la pagina prima e dopo, con gli screenshot del server (anche con scroll, interazioni e catture temporizzate) o in Chrome, su desktop e telefono;
@@ -130,7 +131,8 @@ The plugin holds:
 
 - the `libretto` MCP server, which connects to `https://librettocms.com/api/mcp` with your token;
 - the small local `libretto-files` server, which uploads images, PDFs and videos from your computer into the Media library, font files into the site, and a design system file (Tokens Studio, DTCG, Figma variables) into the site's design system (needs Node 18 or later);
-- six skills that teach Claude how to work on Libretto:
+- seven skills that teach Claude how to work on Libretto:
+  - `libretto-site-brief`: for a new site, asks first for its purpose, audience, tone, look, a reference site and the logo, then applies the chosen look;
   - `libretto-editing`: texts, styles, sections and presets, components, images, header and footer, menus, collections, translations, motion; each step can be undone on its own;
   - `libretto-design-system`: tokens, themes, variants, mixins, breakpoints and fonts, with the contrast check that reports hard-to-read text;
   - `libretto-visual-check`: looks at the page before and after, with the server's screenshots (including scroll+crop, interactions and timed captures) or in Chrome, at desktop and phone width;
@@ -255,7 +257,7 @@ plugins/libretto/.claude-plugin/plugin.json  manifest and userConfig (libretto_t
 plugins/libretto/.mcp.json                 libretto (HTTP) and libretto-files (stdio)
 plugins/libretto/server/libretto-files.mjs the local upload server, no dependencies
 plugins/libretto/server/run-node.sh        starts it with a Node 18+ wherever Node is installed (sh, or node on Windows)
-plugins/libretto/skills/*/SKILL.md         the six skills
+plugins/libretto/skills/*/SKILL.md         the seven skills
 plugins/libretto/reference/recipes/        hand-written recipes, one per job
 plugins/libretto/reference/operations/     GENERATED from data/agent-registry.json by scripts/reference-from-registry.mjs
 data/agent-registry.json                   what core offers an agent: tools, ops, doors, person-only acts, resources (Libretto's scripts/agent-registry.ts)

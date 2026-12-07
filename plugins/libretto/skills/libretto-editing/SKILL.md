@@ -137,6 +137,7 @@ The person you work for is a designer or a client, not a developer.
 | One page restyled or restructured | [restyle a page](../../reference/recipes/restyle-page.md) |
 | A site rebuilt to match a finished design | [rebuild from a reference](../../reference/recipes/rebuild-from-reference.md) |
 | A new section, a slide or a card more | [sections from presets](../../reference/recipes/sections-from-presets.md) |
+| A new site, or a refusal `brief.incomplete` | `libretto-site-brief`, [site brief](../../reference/recipes/site-brief.md) |
 | A blog, a new article | [blogs and articles](../../reference/recipes/blogs-and-articles.md) |
 | Header, footer, menus, redirects | [header, footer and menus](../../reference/recipes/header-footer-and-menus.md) |
 | Projects, events, team: repeated content | [collections and items](../../reference/recipes/collections-and-items.md) |

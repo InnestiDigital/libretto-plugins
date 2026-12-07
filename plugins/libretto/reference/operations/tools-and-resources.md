@@ -92,6 +92,7 @@ Hints: readOnlyHint: true.
 | `mode` | "screenshot" \| "audit" |  | `screenshot` (default): a JPEG. `audit`: no picture, the accessibility audit Checks runs (axe-core's WCAG A and AA rules) on the draft page as a visitor gets it, laid out at `device` or `width`, in `locale`, for `item`; it takes nothing else of the view. |
 | `device` | "desktop" \| "tablet" \| "mobile" |  | desktop 1440 px wide, tablet 820, mobile 390. |
 | `width` | integer ≥320 ≤2560 |  | A width in px of your own (a breakpoint of the site, say) instead of the device's; the device's height stays. |
+| `format` | string (min 1, max 100) |  | On a canvas page: one of its formats, by key; the capture takes that format's size. |
 | `locale` | string (min 2, max 35) |  | One of the site's languages (site_context.locales); absent: the main one. |
 | `theme` | string (min 1, max 64) |  | A theme of the site, drawn as its own (draft only); absent: the themes' own rules. |
 | `as` | string |  | Draw the draft as one visitor gets it: `guest`, `member` (signed in), or `role:<key>` (a member holding that role, member-roles lists the keys). Absent: every page opens, as View draft shows it. |
@@ -119,6 +120,7 @@ Hints: readOnlyHint: true.
 | `pageId` | string (min 1, max 100) | yes | The page, by its id (site_context.pages). |
 | `device` | "desktop" \| "tablet" \| "mobile" |  | desktop 1440 px wide, tablet 820, mobile 390. |
 | `width` | integer ≥320 ≤2560 |  | A width in px of your own (a breakpoint of the site, say) instead of the device's; the device's height stays. |
+| `format` | string (min 1, max 100) |  | On a canvas page: one of its formats, by key; the capture takes that format's size. |
 | `locale` | string (min 2, max 35) |  | One of the site's languages (site_context.locales); absent: the main one. |
 | `theme` | string (min 1, max 64) |  | A theme of the site, drawn as its own (draft only); absent: the themes' own rules. |
 | `as` | string |  | Draw the draft as one visitor gets it: `guest`, `member` (signed in), or `role:<key>` (a member holding that role, member-roles lists the keys). Absent: every page opens, as View draft shows it. |
@@ -212,7 +214,7 @@ Each URI is `libretto://site/<siteId>/<path>`; `site_context.resources` lists ev
 
 The admin places a refusal sends a person to (`place`), each a key of `site_context.urls.places`, whose value is its link: hand the person the link, never build it yourself.
 
-`overview` · `pages` · `canvases` · `content` · `media` · `forms` · `members` · `translations` · `publishing` · `history` · `settings` · `settings.general` · `settings.languages` · `settings.seo` · `settings.redirects` · `settings.notFound` · `settings.integrations` · `settings.domains` · `settings.email` · `settings.security` · `editor.page` · `editor.design` · `editor.motion` · `editor.checks` · `brand-studio` · `home` · `account.password` · `account.team` · `account.agents` · `account.reports` · `account.users` · `account.workspaces` · `account.access-requests`
+`overview` · `pages` · `canvases` · `content` · `media` · `forms` · `members` · `translations` · `publishing` · `history` · `settings` · `settings.general` · `settings.brief` · `settings.languages` · `settings.seo` · `settings.redirects` · `settings.notFound` · `settings.integrations` · `settings.domains` · `settings.email` · `settings.security` · `editor.page` · `editor.design` · `editor.motion` · `editor.checks` · `brand-studio` · `home` · `account.password` · `account.team` · `account.agents` · `account.reports` · `account.users` · `account.workspaces` · `account.access-requests`
 
 ## Plain words
 

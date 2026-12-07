@@ -4,7 +4,7 @@
 
 The formats a canvas page is drawn in, its output profiles, nested view surfaces (`view.*`), surface props (`surface.setProp`), and the `output.render` door that enqueues draft or published image and print builds.
 
-[`view.insert`](#viewinsert) · [`view.setRef`](#viewsetref) · [`view.pin`](#viewpin) · [`format.create`](#formatcreate) · [`format.update`](#formatupdate) · [`format.remove`](#formatremove) · [`outputProfile.create`](#outputprofilecreate) · [`outputProfile.update`](#outputprofileupdate) · [`outputProfile.remove`](#outputprofileremove) · [`surface.set`](#surfaceset) · [`output.check`](#outputcheck) · [`surface.setProp`](#surfacesetprop) · [`view.usedIn`](#viewusedin) · [`output.render`](#outputrender)
+[`view.insert`](#viewinsert) · [`view.setRef`](#viewsetref) · [`view.pin`](#viewpin) · [`format.create`](#formatcreate) · [`format.update`](#formatupdate) · [`format.remove`](#formatremove) · [`outputProfile.create`](#outputprofilecreate) · [`outputProfile.update`](#outputprofileupdate) · [`outputProfile.remove`](#outputprofileremove) · [`surface.set`](#surfaceset) · [`output.check`](#outputcheck) · [`surface.setProp`](#surfacesetprop) · [`surface.setProps`](#surfacesetprops) · [`view.usedIn`](#viewusedin) · [`output.render`](#outputrender)
 
 ## view.insert
 
@@ -206,7 +206,7 @@ Example input:
 
 ## surface.set
 
-Set a canvas page's surface whole: the formats it is drawn in, its master format and the outputs built when the site is published. The master is the format its base styles are written for; the others override them in fmt:<key> scopes. Each output is a format and an output profile. Refused: `surface.canvas` (the page is not a canvas), `surface.formats` (a format or profile the site does not have), `scope.format` (a format dropped while the canvas still styles it), `unknown_page`. Findings: `output.ink`, a warning for each colour it paints with no print ink when one of its outputs prints.
+Set a canvas page's surface whole: the formats it is drawn in, its master format, the outputs built when the site is published, and its `props` and `values` (replacing both too; use `surface.setProps` to edit fields alone). The master is the format its base styles are written for; the others override them in fmt:<key> scopes. Each output is a format and an output profile. Refused: `surface.canvas` (the page is not a canvas), `surface.formats` (a format or profile the site does not have), `scope.format` (a format dropped while the canvas still styles it), `unknown_page`. Findings: `output.ink`, a warning for each colour it paints with no print ink when one of its outputs prints; `surface.dropped`, a warning when omitting `props` or `values` drops stored fields or sample values.
 
 - **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "canvas", "output", "format", "poster".
@@ -218,7 +218,7 @@ Set a canvas page's surface whole: the formats it is drawn in, its master format
 | `surface` › `formats` | string (min 1, max 64)[] (≤12) | yes |  |
 | `surface` › `master` | string (min 1, max 64) | yes |  |
 | `surface` › `outputs` | { format: string (min 1, max 64), profile: string (min 1, max 64) }[] (≤48) |  |  |
-| `surface` › `props` | ({ name: string, label?: Record<string, string (min 1, max 120)>, type: "text" \| "number" \| "boolean" \| "enum" \| "asset" \| "link" \| "token" \| "data" \| "json" \| "component" \| "richtext", choices?: string (min 1, max 80)[] (≤100), default?: string \| number \| boolean \| null \| (string \| number \| boolean \| null \| …[] \| Reco… (the whole schema: discover_operations with names) |  |  |
+| `surface` › `props` | ({ name: string, label?: Record<string, string (min 1, max 120)>, help?: Record<string, string (min 1, max 300)>, type: "text" \| "number" \| "boolean" \| "enum" \| "asset" \| "link" \| "token" \| "data" \| "json" \| "component" \| "richtext", choices?: string (min 1, max 80)[] (≤100), maxLength?: integer ≥1 ≤10000, default?: st… (the whole schema: discover_operations with names) |  |  |
 | `surface` › `values` | Record<string, string \| number \| boolean \| null \| (string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>)[] \| Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>>> |  |  |
 
 Example input:
@@ -251,9 +251,9 @@ Example inputs:
 
 ## surface.setProp
 
-Set or clear one declared surface prop on a canvas page (`surface.values` in the default locale, or `l10n` in another locale). Content authors use this in Studio to fill in a canvas without layout permissions. Refused with `unknown_page`, `output.notCanvas`, `surface.prop`, `prop_value`, or `l10n.locale`.
+Set or clear one declared surface prop on a canvas page (`surface.values` in the default locale, or `l10n` in another locale). Canvas authors (`structure`) use this in Studio to edit a canvas design's sample values. Refused with `unknown_page`, `output.notCanvas`, `surface.prop`, `prop_value`, `prop_limit`, or `l10n.locale`.
 
-- **op**; class `content` (Content author, Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- **op**; class `structure` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
 - Found by the plain words: "canvas", "output".
 
 | Input | Type | Required | Says |
@@ -270,6 +270,26 @@ Example inputs:
 ```
 ```json
 {"pageId":"c4a1e7d2-5b3f-4e8a-9d06-7f2b1c3e5a90","prop":"headline","value":"Autumn exhibition","locale":"en"}
+```
+
+## surface.setProps
+
+Replace a canvas page's declared fields (`surface.props`) whole without touching formats, master, outputs, or unrelated sample values. An empty list removes `surface.props`. Drops sample values and translations for removed fields or values rejected by a field's new type; values over a tightened `maxLength` stay. Refused with `unknown_page`, `output.notCanvas`, `op_target`, `definition.bind`, or `view.props`.
+
+- **op**; class `design` (Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+- Found by the plain words: "output".
+
+| Input | Type | Required | Says |
+|---|---|---|---|
+| `pageId` | uuid | yes | The canvas page's id. |
+| `value` | ({ name: string, label?: Record<string, string (min 1, max 120)>, help?: Record<string, string (min 1, max 300)>, type: "text" \| "number" \| "boolean" \| "enum" \| "asset" \| "link" \| "token" \| "data" \| "json" \| "component" \| "richtext", choices?: string (min 1, max 80)[] (≤100), maxLength?: integer ≥1 ≤10000, default?: st… (the whole schema: discover_operations with names) | yes | The surface's declared fields in order (at most 50, names unique; [] removes `surface.props`). |
+| `restoreValues` | Record<string, string \| number \| boolean \| null \| (string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>)[] \| Record<string, string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>>> |  |  |
+| `restoreL10n` | Record<string, Record<string, { v: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …>, src: string, from?: string \| number \| boolean \| null \| (… \| … \| … \| … \| … \| …)[] \| Record<string, … \| … \| … \| … \| … \| …> }>> |  |  |
+
+Example input:
+
+```json
+{"pageId":"c4a1e7d2-5b3f-4e8a-9d06-7f2b1c3e5a90","value":[]}
 ```
 
 ## view.usedIn
@@ -293,7 +313,7 @@ Example input:
 
 Build one canvas output on demand (image or print PDF) for the draft (`version: "draft"`), live (`"live"`), or a saved version (`v<N>`), prioritized ahead of publish builds. Alone in a batch; reuses an already built artefact unless `force: true`. A dry run validates the target and runs static print checks without queueing a job or spending render quota. Poll the `outputs` resource and read the built image via `output-artefact/<hash>`.
 
-- **door**, alone in its batch; class `content` (Content author, Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable; limit: 30 output renders a minute per token.
+- **door**, alone in its batch; class `structure` (Designer, Administrator, Workspace owner); no confirmation; dry_run_ops judges it; not undoable; limit: 30 output renders a minute per token.
 - Found by the plain words: "export", "canvas", "print", "pdf", "output", "poster", "render".
 
 | Input | Type | Required |
