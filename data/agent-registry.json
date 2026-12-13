@@ -111585,7 +111585,7 @@
               "url"
             ],
             "additionalProperties": false,
-            "description": "The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { \"wght\": [100, 900] }."
+            "description": "The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { \"wght\": [100, 900], \"wdth\": [62, 125] }."
           },
           "token": {
             "description": "The fontFamily token the face goes on; absent: font.faces.<familyKey> of the fonts token set, made when missing.",
@@ -111980,7 +111980,7 @@
                     "url"
                   ],
                   "additionalProperties": false,
-                  "description": "The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { \"wght\": [100, 900] }."
+                  "description": "The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { \"wght\": [100, 900], \"wdth\": [62, 125] }."
                 }
               },
               "required": [
@@ -160166,7 +160166,7 @@
       "sends": [
         "font.addFaces"
       ],
-      "description": "Self-host a Google Fonts family in the weights asked, upright and (`italic`) italic: every face is fetched from Google, checked and stored, and lands as one step or not at all, however many subsets it has. `subsets` keeps only the named ones (`[\"latin\"]`); a CJK family's numbered slices have no name, so leave it out to keep them; a face the library holds is refused, so a later import of the whole family needs the faces removed first. Alone in a batch; a dry run fetches and checks with nothing stored.",
+      "description": "Self-host a Google Fonts family in the weights asked, upright and (`italic`) italic: every face is fetched from Google, checked and stored, and lands as one step or not at all, however many subsets it has. For a variable family send `axes` instead of `weights` (`{ \"wdth\": [62, 125], \"wght\": [100, 900] }`): each subset becomes one face drawing every value of the ranges, so pages reach any weight in range and the width through `font-stretch`; each range must lie inside the family's axis as Google Fonts lists it, a narrower one is fine. `subsets` keeps only the named ones (`[\"latin\"]`); a CJK family's numbered slices have no name, so leave it out to keep them; a face the site holds is refused: to import a family again, from `weights` to `axes` too, first remove its faces with `font.remove`. Alone in a batch; a dry run fetches and checks with nothing stored.",
       "examples": [
         {
           "family": "Inter",
@@ -160182,24 +160182,92 @@
         "type": "object",
         "properties": {
           "family": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "weights": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "axes": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "italic": {
+            "$ref": "#/$defs/__schema8"
+          },
+          "display": {
+            "$ref": "#/$defs/__schema9"
+          },
+          "load": {
+            "$ref": "#/$defs/__schema10"
+          },
+          "fallback": {
+            "$ref": "#/$defs/__schema11"
+          },
+          "subsets": {
+            "$ref": "#/$defs/__schema12"
+          }
+        },
+        "required": [
+          "family"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "__schema0": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100,
             "pattern": "^[A-Za-z0-9][A-Za-z0-9 ]*$"
           },
-          "weights": {
+          "__schema1": {
             "minItems": 1,
             "maxItems": 9,
             "type": "array",
             "items": {
-              "$ref": "#/$defs/__schema0"
+              "$ref": "#/$defs/__schema2"
             }
           },
-          "italic": {
+          "__schema2": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 900,
+            "multipleOf": 100
+          },
+          "__schema3": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema5"
+            }
+          },
+          "__schema4": {
+            "type": "string"
+          },
+          "__schema5": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/__schema6"
+              },
+              {
+                "$ref": "#/$defs/__schema7"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "__schema6": {
+            "type": "number"
+          },
+          "__schema7": {
+            "type": "number"
+          },
+          "__schema8": {
             "default": false,
             "type": "boolean"
           },
-          "display": {
+          "__schema9": {
             "default": "swap",
             "type": "string",
             "enum": [
@@ -160209,7 +160277,7 @@
               "optional"
             ]
           },
-          "load": {
+          "__schema10": {
             "default": "auto",
             "type": "string",
             "enum": [
@@ -160218,7 +160286,7 @@
               "deferred"
             ]
           },
-          "fallback": {
+          "__schema11": {
             "type": "string",
             "enum": [
               "arial",
@@ -160229,28 +160297,15 @@
               "none"
             ]
           },
-          "subsets": {
+          "__schema12": {
             "minItems": 1,
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/$defs/__schema1"
+              "$ref": "#/$defs/__schema13"
             }
-          }
-        },
-        "required": [
-          "family",
-          "weights"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "__schema0": {
-            "type": "integer",
-            "minimum": 100,
-            "maximum": 900,
-            "multipleOf": 100
           },
-          "__schema1": {
+          "__schema13": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
           }
@@ -165349,6 +165404,7 @@
         "canvas <input.surface> is not drawn in format <input.format>",
         "output profile <input.profile> is not declared on the site",
         "locale <locale> is not enabled on the site",
+        "font.addGoogle needs weights or axes, one of the two",
         "<[...needs, ...wrong].join('; ')>. For example: <JSON.stringify(example)>.",
         "<each.name> requires <each.confirm> confirmation: confirmed [\"<each.confirm>\"]",
         "<doors.map(each => each.name).join(', ')> runs alone in its batch: send it in a batch of its own",
@@ -165363,6 +165419,7 @@
         "server/services/core/agent/agentBatch.ts",
         "server/services/core/agent/agentDesign.ts",
         "server/services/core/agent/agentOutputs.ts",
+        "server/services/core/agent/agentUploads.ts",
         "server/services/core/agent/doors.ts",
         "server/services/core/pieces/pieces.ts",
         "server/services/platform/acts/runner.ts",

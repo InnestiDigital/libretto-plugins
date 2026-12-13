@@ -23,7 +23,7 @@ Il plugin contiene:
 ### Cosa serve
 
 - [Claude Code](https://code.claude.com/docs) installato.
-- Un sito Libretto sul motore core, e un account con accesso al sito come Content author, Designer o Administrator.
+- Un sito Libretto sul motore core, e un account con accesso al sito come Content author, Designer o Administrator. Non hai ancora uno spazio? [Crea uno spazio studio gratuito su librettocms.com/admin/register](https://librettocms.com/admin/register).
 - Un token. Nell'admin apri **Account › Agenti**, dai un nome al token (per esempio `Claude Code, portatile`), scegli per cosa vale (un sito, i siti che scegli o tutti i siti del tuo spazio di lavoro, anche quelli creati dopo) e la durata (30 o 90 giorni), e copia il token: viene mostrato una volta sola.
 
 Il token agisce per te, sui siti che raggiunge, con il tuo ruolo su ciascuno (mai più alto di quello che hai oggi). Con un token di più siti, Claude ti chiede su quale lavorare se non l'hai detto, indica il sito a ogni chiamata e ogni risposta lo ripete.
@@ -144,7 +144,7 @@ The plugin holds:
 ### Prerequisites
 
 - [Claude Code](https://code.claude.com/docs) installed.
-- A Libretto site on the core engine, and an account with access to it as a Content author, a Designer or an Administrator.
+- A Libretto site on the core engine, and an account with access to it as a Content author, a Designer or an Administrator. Don't have a workspace yet? [Create a free studio workspace at librettocms.com/admin/register](https://librettocms.com/admin/register).
 - A token. In the admin, open **Account › Agents**, name the token (for example `Claude Code, laptop`), choose what it reaches (one site, the sites you pick, or every site of your workspace, including ones made later) and how long it lasts (30 or 90 days), and copy the token: it is shown once.
 
 The token acts for you, on the sites it reaches, with your role on each (never above the role you have now). With a token of several sites, Claude asks which site to work on unless you named it, names the site on every call, and every answer names it back.

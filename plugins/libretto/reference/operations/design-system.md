@@ -37,7 +37,7 @@ Add a web font file to the site's fonts and its face to the family's faces token
 | Input | Type | Required | Says |
 |---|---|---|---|
 | `id` | uuid | yes | A new uuid you choose for the font file. |
-| `font` | { name: string (min 1, max 100), familyKey?: string (max 100), fileName: string (min 1, max 255), mimeType: string (min 1, max 50), fileSize?: integer ≥0, storageKey?: string (max 500), url: string (min 1, max 2048), weight?: integer ≥1 ≤1000, style?: "normal" \| "italic", display?: "swap" \| "block" \| "fallback" \| "opti… (the whole schema: discover_operations with names) | yes | The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { "wght": [100, 900] }. |
+| `font` | { name: string (min 1, max 100), familyKey?: string (max 100), fileName: string (min 1, max 255), mimeType: string (min 1, max 50), fileSize?: integer ≥0, storageKey?: string (max 500), url: string (min 1, max 2048), weight?: integer ≥1 ≤1000, style?: "normal" \| "italic", display?: "swap" \| "block" \| "fallback" \| "opti… (the whole schema: discover_operations with names) | yes | The stored file: name (the family, as styles name it), fileName, mimeType (font/woff2, font/woff, font/otf, font/ttf) and url where it is stored; its weight (400 unless said), style (normal or italic), display, unicodeRange; a variable font says isVariableFont 1 and axesJson { "wght": [100, 900], "wdth": [62, 125] }. |
 | `token` | object |  | The fontFamily token the face goes on; absent: font.faces.<familyKey> of the fonts token set, made when missing. |
 | `token` › `set` | string (max 100) | yes | The token set, by key. |
 | `token` › `path` | string (max 300) | yes | The fontFamily token's dot path in the set (font.family.heading). |
@@ -377,7 +377,7 @@ Example input:
 
 ## font.addGoogle
 
-Self-host a Google Fonts family in the weights asked, upright and (`italic`) italic: every face is fetched from Google, checked and stored, and lands as one step or not at all, however many subsets it has. `subsets` keeps only the named ones (`["latin"]`); a CJK family's numbered slices have no name, so leave it out to keep them; a face the library holds is refused, so a later import of the whole family needs the faces removed first. Alone in a batch; a dry run fetches and checks with nothing stored.
+Self-host a Google Fonts family in the weights asked, upright and (`italic`) italic: every face is fetched from Google, checked and stored, and lands as one step or not at all, however many subsets it has. For a variable family send `axes` instead of `weights` (`{ "wdth": [62, 125], "wght": [100, 900] }`): each subset becomes one face drawing every value of the ranges, so pages reach any weight in range and the width through `font-stretch`; each range must lie inside the family's axis as Google Fonts lists it, a narrower one is fine. `subsets` keeps only the named ones (`["latin"]`); a CJK family's numbered slices have no name, so leave it out to keep them; a face the site holds is refused: to import a family again, from `weights` to `axes` too, first remove its faces with `font.remove`. Alone in a batch; a dry run fetches and checks with nothing stored.
 
 - **door**, alone in its batch; class `design` (Administrator, Workspace owner); no confirmation; dry_run_ops judges it; one undo in History takes it back; limit: 60 uploads a minute per token, dry runs included; the only way to send `font.addFaces`.
 - Found by the plain words: "upload", "brand", "font", "typography".
@@ -385,7 +385,8 @@ Self-host a Google Fonts family in the weights asked, upright and (`italic`) ita
 | Input | Type | Required |
 |---|---|---|
 | `family` | string (min 1, max 100) | yes |
-| `weights` | integer ≥100 ≤900[] (≤9) | yes |
+| `weights` | integer ≥100 ≤900[] (≤9) |  |
+| `axes` | Record<string, [number, number]> |  |
 | `italic` | boolean |  |
 | `display` | "swap" \| "block" \| "fallback" \| "optional" |  |
 | `load` | "auto" \| "critical" \| "deferred" |  |
