@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.InnestiDigital/libretto",
+  "title": "Libretto CMS",
+  "description": "Agent-first CMS for web, W3C DTCG design tokens, and CMYK PDF/X-4 print over OAuth 2.1 MCP.",
+  "version": "1.2.0",
+  "websiteUrl": "https://librettocms.com",
+  "repository": {
+    "url": "https://github.com/InnestiDigital/libretto-plugins",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://librettocms.com/api/mcp"
+    }
+  ]
+}
