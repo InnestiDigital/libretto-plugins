@@ -233,7 +233,7 @@ Set what a list of pages shows of a page and who wrote it: its excerpt per langu
 Example input:
 
 ```json
-{"pageId":"51c8bffb-cbdb-4746-afad-319dbc96382d","excerpt":{"it":"Restauro di un appartamento storico affacciato su Via Giulia."},"featuredImageId":"86ec6080-05c6-423e-a6b3-d921c8449495","authorName":"Archiplan"}
+{"pageId":"51c8bffb-cbdb-4746-afad-319dbc96382d","excerpt":{"it":"Restauro di un appartamento storico affacciato su Via Giulia."},"featuredImageId":"86ec6080-05c6-423e-a6b3-d921c8449495","authorName":"Atelier"}
 ```
 
 ## page.restore
@@ -411,8 +411,8 @@ Set or clear fields of a page's head, what search engines, link previews and the
 Example inputs:
 
 ```json
-{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","head":{"metaTitle":"Archiplan — Studio di architettura a Roma","description":"Restauro, residenziale, commerciale e culturale: spazi che bilanciano luce, materia e proporzione.","ogImage":"86ec6080-05c6-423e-a6b3-d921c8449495"}}
+{"pageId":"87c82653-80cd-4b17-ae54-aca941cbf8a2","head":{"metaTitle":"Atelier — Studio di architettura a Roma","description":"Restauro, residenziale, commerciale e culturale: spazi che bilanciano luce, materia e proporzione.","ogImage":"86ec6080-05c6-423e-a6b3-d921c8449495"}}
 ```
 ```json
-{"pageId":"51c8bffb-cbdb-4746-afad-319dbc96382d","head":{"canonical":"https://www.archiplan.it/lavori/via-giulia","subject":{"type":"Article"},"noIndex":null}}
+{"pageId":"51c8bffb-cbdb-4746-afad-319dbc96382d","head":{"canonical":"https://www.atelier.example/lavori/via-giulia","subject":{"type":"Article"},"noIndex":null}}
 ```

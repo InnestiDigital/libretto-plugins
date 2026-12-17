@@ -28,7 +28,7 @@ Example inputs:
 {"at":{"page":"be000742-3ff0-4d5e-a56b-6c728a8851f7"},"locale":"en","pointer":"/tree/nodes/d0166a12/text","value":"We give shape to spaces that balance light, matter and proportion."}
 ```
 ```json
-{"at":{"page":"be000742-3ff0-4d5e-a56b-6c728a8851f7"},"locale":"en","pointer":"/head/description","value":"Archiplan, architecture and interior design studio in Rome."}
+{"at":{"page":"be000742-3ff0-4d5e-a56b-6c728a8851f7"},"locale":"en","pointer":"/head/description","value":"Atelier, architecture and interior design studio in Rome."}
 ```
 ```json
 {"at":{"component":"site-header"},"locale":"en","pointer":"/tree/nodes/k3m9x2pq/text","value":"Projects"}

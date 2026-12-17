@@ -4,7 +4,7 @@
 
 The site's languages, search defaults, general values, not-found page and integrations; its name, address and domains; and new sites or copies of this one.
 
-[`integrations.set`](#integrationsset) · [`site.setLocales`](#sitesetlocales) · [`site.setMainLocale`](#sitesetmainlocale) · [`site.restoreMainLocale`](#siterestoremainlocale) · [`site.setSeo`](#sitesetseo) · [`settings.setNotFound`](#settingssetnotfound) · [`settings.setGeneral`](#settingssetgeneral) · [`domain.list`](#domainlist) · [`domain.add`](#domainadd) · [`domain.verify`](#domainverify) · [`domain.primary`](#domainprimary) · [`domain.delete`](#domaindelete) · [`site.update`](#siteupdate) · [`site.create`](#sitecreate) · [`site.duplicate`](#siteduplicate)
+[`integrations.set`](#integrationsset) · [`site.setLocales`](#sitesetlocales) · [`site.setMainLocale`](#sitesetmainlocale) · [`site.restoreMainLocale`](#siterestoremainlocale) · [`site.setSeo`](#sitesetseo) · [`settings.setNotFound`](#settingssetnotfound) · [`settings.setGeneral`](#settingssetgeneral) · [`settings.setParentChrome`](#settingssetparentchrome) · [`settings.setBlockReveal`](#settingssetblockreveal) · [`domain.list`](#domainlist) · [`domain.add`](#domainadd) · [`domain.verify`](#domainverify) · [`domain.primary`](#domainprimary) · [`domain.delete`](#domaindelete) · [`site.update`](#siteupdate) · [`site.create`](#sitecreate) · [`site.duplicate`](#siteduplicate)
 
 ## integrations.set
 
@@ -20,7 +20,7 @@ Set the site's consent categories, the outside scripts each holds and the banner
 Example input:
 
 ```json
-{"integrations":{"policyVersion":1,"categories":[{"key":"necessary","label":"Necessari","required":true},{"key":"analytics","label":"Statistiche","description":"Ci dicono quali pagine vengono lette, in forma anonima."}],"scripts":[{"id":"plausible","category":"analytics","src":"https://plausible.io/js/script.js","placement":"head","defer":true,"attrs":{"data-domain":"archiplan.it"}}],"banner":{"texts":{"title":"Cookie","body":"Usiamo cookie tecnici e, con il tuo consenso, statistiche anonime.","accept":"Accetta","reject":"Rifiuta","manage":"Scegli","save":"Salva","policyLabel":"Cookie policy","policyHref":"/cookie"}}}}
+{"integrations":{"policyVersion":1,"categories":[{"key":"necessary","label":"Necessari","required":true},{"key":"analytics","label":"Statistiche","description":"Ci dicono quali pagine vengono lette, in forma anonima."}],"scripts":[{"id":"plausible","category":"analytics","src":"https://plausible.io/js/script.js","placement":"head","defer":true,"attrs":{"data-domain":"atelier.example"}}],"banner":{"texts":{"title":"Cookie","body":"Usiamo cookie tecnici e, con il tuo consenso, statistiche anonime.","accept":"Accetta","reject":"Rifiuta","manage":"Scegli","save":"Salva","policyLabel":"Cookie policy","policyHref":"/cookie"}}}}
 ```
 
 ## site.setLocales
@@ -92,7 +92,7 @@ Set the site's search defaults whole: the title template every page title goes i
 Example input:
 
 ```json
-{"seo":{"titleTemplate":"%s — {site}","description":"Archiplan, studio di architettura e interior design a Roma.","ogImage":"86ec6080-05c6-423e-a6b3-d921c8449495"}}
+{"seo":{"titleTemplate":"%s — {site}","description":"Atelier, studio di architettura e interior design a Roma.","ogImage":"86ec6080-05c6-423e-a6b3-d921c8449495"}}
 ```
 
 ## settings.setNotFound
@@ -123,26 +123,57 @@ Set or clear the site values pages show (its name, tagline, company name, suppor
 
 | Input | Type | Required | Says |
 |---|---|---|---|
-| `general` | object | yes |  |
-| `general` › `siteName` | string (min 1, max 120) \| Record<string, string (min 1, max 120)> \| null |  | The site's name: what headers, footers and page titles show, in `locale`; null clears it. |
-| `general` › `siteDescription` | string (min 1, max 300) \| Record<string, string (min 1, max 300)> \| null |  | The site's tagline, in `locale`; null clears it. |
-| `general` › `companyName` | string (min 1, max 200) \| Record<string, string (min 1, max 200)> \| null |  | The company behind the site, as footers and legal lines show it, in `locale`; null clears it. |
-| `general` › `supportEmail` | string \| null |  | The e-mail address pages show for contact, one for every language; null clears it. |
-| `general` › `legalLine` | string (min 1, max 500) \| Record<string, string (min 1, max 500)> \| null |  | The legal line a footer shows (company number, VAT), in `locale`; null clears it. |
-| `general` › `favicon` | uuid \| string (max 2048) \| null |  | The site's icon (browser tab, phone home screen): a media id of an image or an SVG, or a file URL; null clears it. |
-| `general` › `organizationLogo` | uuid \| string (max 2048) \| null |  | The logo search engines show for the site (absent: the icon): a media id of an image or an SVG, or a file URL; null clears it. |
+| `general` | { siteName?: string (min 1, max 120) \| Record<string, string (min 1, max 120)> \| null, siteDescription?: string (min 1, max 300) \| Record<string, string (min 1, max 300)> \| null, companyName?: string (min 1, max 200) \| Record<string, string (min 1, max 200)> \| null, supportEmail?: string \| null, legalLine?: string (min… (the whole schema: discover_operations with names) | yes |  |
 | `locale` | string (min 2, max 35) |  | The language the texts given are in (siteName, siteDescription, companyName, legalLine): one of the site's; absent: the main language. Each is written as that language's text, the other languages' kept; null clears that language's alone. The e-mail and the pictures are one for every language: send them without `locale`. |
 
 Example inputs:
 
 ```json
-{"general":{"siteName":"Archiplan","companyName":"Archiplan S.r.l.","supportEmail":"studio@archiplan.it","favicon":"56e5f9e5-0d24-4b78-a01b-ec706bfd93b7"}}
+{"general":{"siteName":"Atelier","companyName":"Atelier S.r.l.","supportEmail":"studio@atelier.example","favicon":"56e5f9e5-0d24-4b78-a01b-ec706bfd93b7"}}
 ```
 ```json
 {"general":{"legalLine":null}}
 ```
 ```json
 {"general":{"siteDescription":"Architecture and landscape in Rome"},"locale":"en"}
+```
+
+## settings.setParentChrome
+
+Set how a mounted child site draws its parent site's header and footer chrome: `stack` places the parent's header above and footer below the site's own, in the parent's design system; `off` or null shows only this site's own chrome. Takes effect only when the site is mounted under a parent.
+
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+
+| Input | Type | Required | Says |
+|---|---|---|---|
+| `parentChrome` | "off" \| "stack" \| null | yes | `stack` to stack the parent's header and footer around this site's pages; `off` or null for this site's own chrome only. |
+
+Example inputs:
+
+```json
+{"parentChrome":"stack"}
+```
+```json
+{"parentChrome":"off"}
+```
+
+## settings.setBlockReveal
+
+Set or clear the site-wide block reveal motion setting (`settings/general.blockReveal`): an automatic `scroll` or `enter` reveal for content blocks inside page sections (`page`) and optionally the footer region (`footer`); null clears it. Preserves all other general settings.
+
+- **op**; class `settings` (Designer, Administrator, Workspace owner); dry_run_ops judges it; one undo in History takes it back.
+
+| Input | Type | Required | Says |
+|---|---|---|---|
+| `blockReveal` | { enabled: boolean, page: { effect: "fade" \| "fade-up" \| "fade-down" \| "fade-left" \| "fade-right" \| "scale" \| "blur", distance?: number ≥0 ≤400, mode: "enter", once: boolean, threshold: number ≥0 ≤1, durationMs?: integer ≥0 ≤5000 } \| { effect: "fade" \| "fade-up" \| "fade-down" \| "fade-left" \| "fade-right" \| "scale" \| "b… (the whole schema: discover_operations with names) | yes | The block reveal setting (`{ enabled, page, footer? }`), or null to clear it. |
+
+Example inputs:
+
+```json
+{"blockReveal":{"enabled":true,"page":{"mode":"scroll","effect":"fade-up","distance":15,"start":{"value":97,"unit":"px"},"length":{"value":150,"unit":"px"},"easing":"ease-in-out","fromOpacity":0.01}}}
+```
+```json
+{"blockReveal":null}
 ```
 
 ## domain.list

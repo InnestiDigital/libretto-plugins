@@ -47,7 +47,7 @@ Add a web font file to the site's fonts and its face to the family's faces token
 Example input:
 
 ```json
-{"id":"4c8e2a6f-1d3b-4f97-8a5c-6e0b2d9f3a71","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold.woff2","mimeType":"font/woff2","fileSize":27410,"url":"/api/fonts/archiplan/SulSans-Bold.woff2","storageKey":"archiplan/fonts/SulSans-Bold.woff2","weight":700,"style":"normal","display":"swap","source":"upload"}}
+{"id":"4c8e2a6f-1d3b-4f97-8a5c-6e0b2d9f3a71","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold.woff2","mimeType":"font/woff2","fileSize":27410,"url":"/api/fonts/atelier/SulSans-Bold.woff2","storageKey":"atelier/fonts/SulSans-Bold.woff2","weight":700,"style":"normal","display":"swap","source":"upload"}}
 ```
 
 ## font.addFaces
@@ -63,7 +63,7 @@ Add the faces of one font family at once, each as font.add adds one (its file in
 Example input:
 
 ```json
-{"fonts":[{"id":"4c8e2a6f-1d3b-4f97-8a5c-6e0b2d9f3a71","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold.woff2","mimeType":"font/woff2","fileSize":27410,"storageKey":"archiplan/fonts/SulSans-Bold.woff2","url":"/api/fonts/archiplan/SulSans-Bold.woff2","weight":700,"style":"normal","display":"swap","source":"upload"}},{"id":"9d2e7b1a-3c5f-4a80-b6e4-2f1c8d0a7e53","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold-ext.woff2","mimeType":"font/woff2","fileSize":27410,"storageKey":"archiplan/fonts/SulSans-Bold.woff2","url":"/api/fonts/archiplan/SulSans-Bold-ext.woff2","weight":700,"style":"normal","display":"swap","source":"upload","unicodeRange":"U+0100-024F"}}]}
+{"fonts":[{"id":"4c8e2a6f-1d3b-4f97-8a5c-6e0b2d9f3a71","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold.woff2","mimeType":"font/woff2","fileSize":27410,"storageKey":"atelier/fonts/SulSans-Bold.woff2","url":"/api/fonts/atelier/SulSans-Bold.woff2","weight":700,"style":"normal","display":"swap","source":"upload"}},{"id":"9d2e7b1a-3c5f-4a80-b6e4-2f1c8d0a7e53","font":{"name":"Sul Sans","familyKey":"sul-sans","fileName":"SulSans-Bold-ext.woff2","mimeType":"font/woff2","fileSize":27410,"storageKey":"atelier/fonts/SulSans-Bold.woff2","url":"/api/fonts/atelier/SulSans-Bold-ext.woff2","weight":700,"style":"normal","display":"swap","source":"upload","unicodeRange":"U+0100-024F"}}]}
 ```
 
 ## font.remove

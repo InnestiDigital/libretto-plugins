@@ -117,7 +117,7 @@ Example inputs:
 {"key":"apertura-con-foto","label":"Apertura con foto","description":"La sezione d'apertura della home, con le foto in dissolvenza","at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"node":"vqd9tyjb"}
 ```
 ```json
-{"key":"barra-archiplan","label":"Barra Archiplan","at":{"component":"region.header"},"node":"pg4j8mt9"}
+{"key":"barra-atelier","label":"Barra Atelier","at":{"component":"region.header"},"node":"pg4j8mt9"}
 ```
 
 ## preset.rename
@@ -176,7 +176,7 @@ Example inputs:
 {"at":{"page":"87c82653-80cd-4b17-ae54-aca941cbf8a2"},"key":"citazione-cliente","parent":"x576co7y","index":2}
 ```
 ```json
-{"at":{"component":"region.header"},"key":"barra-archiplan","before":"pg4j8mt9","menus":"pg4j8mt9"}
+{"at":{"component":"region.header"},"key":"barra-atelier","before":"pg4j8mt9","menus":"pg4j8mt9"}
 ```
 
 ## section.insert

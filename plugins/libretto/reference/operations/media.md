@@ -20,7 +20,7 @@ Put a file in the media library: its stored URL, type and kind, its facts and, o
 Example input:
 
 ```json
-{"id":"3e9b6c2a-7f14-4d58-a0c3-8b2e5f9d1a47","entry":{"filename":"lavori-via-dei-gracchi-02.webp","contentType":"image/webp","kind":"image","size":40898,"width":750,"height":467,"storageKey":null,"url":"/api/blueprint-assets/archiplan/images/photos/lavori-via-dei-gracchi-02.webp","alt":{"it":"Cantiere in via dei Gracchi","en":"Building site on Via dei Gracchi"},"credit":"Studio Archiplan","folderId":"b7d4e1a9-5c3f-4a82-9e06-2d8f1b6c4a35"}}
+{"id":"3e9b6c2a-7f14-4d58-a0c3-8b2e5f9d1a47","entry":{"filename":"lavori-via-dei-gracchi-02.webp","contentType":"image/webp","kind":"image","size":40898,"width":750,"height":467,"storageKey":null,"url":"/api/blueprint-assets/atelier/images/photos/lavori-via-dei-gracchi-02.webp","alt":{"it":"Cantiere in via dei Gracchi","en":"Building site on Via dei Gracchi"},"credit":"Studio Atelier","folderId":"b7d4e1a9-5c3f-4a82-9e06-2d8f1b6c4a35"}}
 ```
 
 ## media.remove
@@ -108,7 +108,7 @@ Replace the file of a media entry with another one of the same kind, keeping its
 Example input:
 
 ```json
-{"id":"3e9b6c2a-7f14-4d58-a0c3-8b2e5f9d1a47","file":{"url":"/api/media/archiplan/lavori-via-dei-gracchi-02-v2.webp","storageKey":"archiplan/media/lavori-via-dei-gracchi-02-v2.webp","contentType":"image/webp","size":52310,"width":1600,"height":996}}
+{"id":"3e9b6c2a-7f14-4d58-a0c3-8b2e5f9d1a47","file":{"url":"/api/media/atelier/lavori-via-dei-gracchi-02-v2.webp","storageKey":"atelier/media/lavori-via-dei-gracchi-02-v2.webp","contentType":"image/webp","size":52310,"width":1600,"height":996}}
 ```
 
 ## mediaFolder.create

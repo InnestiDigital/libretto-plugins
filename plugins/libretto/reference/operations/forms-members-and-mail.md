@@ -24,7 +24,7 @@ Add a form to the site: its key, label, fields and settings. Its submissions go 
 Example input:
 
 ```json
-{"id":"7b3e9d1c-4a8f-4e26-b5c0-3f9a1d7e2c64","form":{"key":"contatti","label":{"it":"Contatti","en":"Contacts"},"fields":[{"key":"name","type":"text","label":{"it":"Nome e cognome","en":"Full name"},"required":true,"maxLength":120},{"key":"email","type":"email","label":{"it":"Email","en":"Email"},"required":true,"maxLength":200,"placeholder":{"it":"nome@studio.it","en":"you@studio.com"}},{"key":"message","type":"textarea","label":{"it":"Messaggio","en":"Message"},"required":true,"maxLength":4000}],"settings":{"recipients":["studio@archiplan.it"],"replyToField":"email","consent":true,"honeypot":true,"minFillMs":2000,"open":true,"action":{"kind":"inbox"}}}}
+{"id":"7b3e9d1c-4a8f-4e26-b5c0-3f9a1d7e2c64","form":{"key":"contatti","label":{"it":"Contatti","en":"Contacts"},"fields":[{"key":"name","type":"text","label":{"it":"Nome e cognome","en":"Full name"},"required":true,"maxLength":120},{"key":"email","type":"email","label":{"it":"Email","en":"Email"},"required":true,"maxLength":200,"placeholder":{"it":"nome@studio.it","en":"you@studio.com"}},{"key":"message","type":"textarea","label":{"it":"Messaggio","en":"Message"},"required":true,"maxLength":4000}],"settings":{"recipients":["studio@atelier.example"],"replyToField":"email","consent":true,"honeypot":true,"minFillMs":2000,"open":true,"action":{"kind":"inbox"}}}}
 ```
 
 ## form.update
@@ -52,7 +52,7 @@ Change a form's label or its settings: who is notified, the checks a submit runs
 Example input:
 
 ```json
-{"id":"7b3e9d1c-4a8f-4e26-b5c0-3f9a1d7e2c64","label":{"it":"Scrivici","en":"Write to us"},"settings":{"recipients":["studio@archiplan.it","progetti@archiplan.it"],"senderName":"Archiplan","replyToField":"email","consent":true,"honeypot":true,"minFillMs":2000,"open":true}}
+{"id":"7b3e9d1c-4a8f-4e26-b5c0-3f9a1d7e2c64","label":{"it":"Scrivici","en":"Write to us"},"settings":{"recipients":["studio@atelier.example","projects@atelier.example"],"senderName":"Atelier","replyToField":"email","consent":true,"honeypot":true,"minFillMs":2000,"open":true}}
 ```
 
 ## form.setAction

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.2] - 2026-12-17
+
+- Updated the operation reference from CMS `c7077053c`, including `settings.setParentChrome` and `settings.setBlockReveal`.
+- Added guidance for reviewing agent edits in History and verifying responsive corrections against the current draft.
+- Included the Libretto Accento icon and linked to the privacy notice.
+- The eight remote tool inputs and the connection settings are unchanged.
+
+## [1.2.1] - 2026-12-13
+
+- The GitHub release refreshed the operation registry and linked to self-service workspace registration. The plugin and MCP manifests still reported 1.2.0.
+
 ## [1.2.0] - 2026-12-07
 
 Synced with `splash-cms` `5ca551b67` (2026-12-07):

@@ -72,6 +72,13 @@ Only from `site_context.urls`:
 
 For each thing the user asked: matches or does not, with what you saw ("lo sfondo al passaggio del mouse ora è l'accento, ma sul telefono l'etichetta è rimasta scura"). Also report what changed that was not asked (a heading that wraps, a section that moved, an overflow at 390 px). Then say what you will fix, and fix it through MCP.
 
+## Reviewing an agent edit
+
+- For an eligible static page, **History → Review** shows the two revisions around the agent’s step. The shortcut is on the latest visible agent step for that page. It needs both revisions to be available. A current draft preview may include later edits.
+- When investigating a specific step through `read_resources`, match `libretto://site/<siteId>/history` entries by `id` against the saved `entryId`. For direct style edits, `agent.styles` may list `page`, `node` and `scope`. Each identifies where a style was written. These fields are optional. Never assume the first entry, first node or a missing scope is the requested target.
+- For a follow-up, read the current page and node again and refresh `baseRevisions`. If the target has changed, reconcile the requested correction with the current draft. If history is unavailable or too large, use the saved step and the current node read. Never claim a historical comparison you could not verify.
+- After a responsive correction, check a width inside the affected range and a second width outside it. Report any unintended changes. The person decides when to publish.
+
 ## A change that does not show
 
 - A refused batch changes nothing: never report it as done.

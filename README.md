@@ -53,10 +53,7 @@ Instead of exposing hundreds of bloated tool definitions into LLM context, Libre
 
 ### Inspect & Test Online (Glama)
 
-Explore the official [Libretto MCP Server listing on Glama](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins) before installing:
-
-- browse the server's tools, metadata, and quality score;
-- test the endpoint interactively using [MCP Inspector](https://glama.ai/mcp/inspector).
+The [Glama server listing](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins) describes the plugin. The [hosted connector](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto) shows the remote endpoint’s health and OAuth support. To try it in [MCP Inspector](https://glama.ai/mcp/inspector), sign in with a separate test workspace. Keep production credentials out of shared test profiles.
 
 ### What the Claude Code Plugin Adds (`libretto@libretti`)
 
@@ -150,6 +147,10 @@ Dry run first, show me what changes, and apply only if it is clean. Do not publi
 
 Claude reads the page, builds the change, validates it with `dry_run_ops`, applies it with `apply_ops`, and inspects the visual preview; the change is one step of History, which Claude can undo while it is the newest. Publish when you are ready (or ask Claude: "publish").
 
+### Reviewing a draft change
+
+Ask your agent to include a link to **History** and the name of the saved step. On an eligible static page, choose **Review** on the latest visible agent step for that page. Switch between **Before** and **After** at the same width. **Edit current draft** opens the latest draft, which may include later edits. Reviewing a change does not publish it.
+
 ### Seeing the Result in Chrome
 
 With the Claude in Chrome extension connected, Claude opens the draft preview and the admin editor in your Chrome, takes screenshots before and after (desktop and phone), and reports any mismatch. Sign in to the admin in that Chrome first: Claude never types passwords and never accepts a browser confirmation dialog. It looks without touching anything; when something is yours to do, it opens the admin place for it and tells you what to do, but you press the button. Without Chrome it uses the server's `render_preview` screenshots.
@@ -219,6 +220,8 @@ claude plugin validate .
 Questo plugin (1.x) collega Claude Code a un sito Libretto sul motore core (per i siti sul motore precedente resta la versione 0.5.x). Ogni modifica via MCP viene controllata, registrata nella Cronologia e si può annullare in un passo. Le modifiche finiscono nella bozza; il sito pubblico cambia solo quando decidi di pubblicare.
 
 > **Inizia gratis per sempre:** [Crea uno spazio Studio Sandbox su librettocms.com/register](https://librettocms.com/register) — accesso immediato, 8 tool MCP, token W3C DTCG e Print Studio senza carta di credito.
+
+Chiedi all’agente il link alla **Cronologia** e il nome della modifica salvata. Se la pagina statica consente il confronto, seleziona **Confronta** sull’ultimo intervento visibile dell’agente per quella pagina. Passa da **Prima** a **Dopo** alla stessa larghezza. **Modifica la bozza attuale** apre la bozza più recente, comprese eventuali modifiche successive. Il confronto non pubblica nulla.
 
 ### Connessione rapida (MCP remoto via OAuth 2.1)
 

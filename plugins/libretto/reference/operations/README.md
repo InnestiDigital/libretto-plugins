@@ -2,7 +2,7 @@
 
 # Libretto operations on a core site
 
-What a token of a core site is offered: 8 tools, 168 ops, 36 doors, 10 acts only a person does and 49 resources. Every op and door runs in a batch sent to `apply_ops` (or judged by `dry_run_ops`); `discover_operations` with a name gives the live description, examples and schema. This reference is the same registry, written for reading: [tools, resources and plain words](tools-and-resources.md), [what only a person does](person-only.md).
+What a token of a core site is offered: 8 tools, 170 ops, 36 doors, 10 acts only a person does and 49 resources. Every op and door runs in a batch sent to `apply_ops` (or judged by `dry_run_ops`); `discover_operations` with a name gives the live description, examples and schema. This reference is the same registry, written for reading: [tools, resources and plain words](tools-and-resources.md), [what only a person does](person-only.md).
 
 | Domain | Ops and doors |
 |---|---|
@@ -16,7 +16,7 @@ What a token of a core site is offered: 8 tools, 168 ops, 36 doors, 10 acts only
 | [Menus and redirects](navigation.md) | `menu.create`, `menu.rename`, `menu.delete`, `menuItem.add`, `menuItem.remove`, `menuItem.move`, `menuItem.update`, `redirect.add`, `redirect.update`, `redirect.remove` |
 | [Collections and items](collections.md) | `collection.create`, `collection.set`, `collection.remove`, `collection.restore`, `collection.setField`, `collection.removeField`, `item.create`, `item.set`, `item.remove`, `item.restore`, `item.import`, `item.revert` |
 | [Translations](translations.md) | `translation.set` |
-| [Site, settings and domains](site-settings-and-domains.md) | `integrations.set`, `site.setLocales`, `site.setMainLocale`, `site.restoreMainLocale`, `site.setSeo`, `settings.setNotFound`, `settings.setGeneral`, `domain.list`, `domain.add`, `domain.verify`, `domain.primary`, `domain.delete`, `site.update`, `site.create`, `site.duplicate` |
+| [Site, settings and domains](site-settings-and-domains.md) | `integrations.set`, `site.setLocales`, `site.setMainLocale`, `site.restoreMainLocale`, `site.setSeo`, `settings.setNotFound`, `settings.setGeneral`, `settings.setParentChrome`, `settings.setBlockReveal`, `domain.list`, `domain.add`, `domain.verify`, `domain.primary`, `domain.delete`, `site.update`, `site.create`, `site.duplicate` |
 | [Forms, members and mail](forms-members-and-mail.md) | `form.create`, `form.update`, `form.setAction`, `form.delete`, `formField.add`, `formField.update`, `formField.move`, `formField.remove`, `memberRole.create`, `memberRole.rename`, `memberRole.delete`, `submission.list`, `form.testEmail`, `member.list`, `member.invite`, `member.setRoles`, `member.setStatus`, `member.delete`, `member.signOutAll`, `submission.setStatus`, `submission.delete`, `mail.read`, `mail.test` |
 | [Publication and history](publication-and-history.md) | `version.snapshot`, `publication.publish`, `version.publish`, `version.rollback`, `history.undo`, `history.redo` |
 | [Canvas formats, nested views and outputs](canvases.md) | `view.insert`, `view.setRef`, `view.pin`, `format.create`, `format.update`, `format.remove`, `outputProfile.create`, `outputProfile.update`, `outputProfile.remove`, `surface.set`, `output.check`, `surface.setProp`, `surface.setProps`, `view.usedIn`, `output.render` |
