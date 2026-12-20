@@ -53,7 +53,7 @@ Instead of exposing hundreds of bloated tool definitions into LLM context, Libre
 
 ### Inspect & Test Online (Glama)
 
-The [Glama server listing](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins) describes the plugin. The [hosted connector](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto) shows the remote endpoint’s health and OAuth support. To try it in [MCP Inspector](https://glama.ai/mcp/inspector), sign in with a separate test workspace. Keep production credentials out of shared test profiles.
+Use the [Glama server listing](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins) to browse the local `libretto-files` server's tools and check its quality score, or view the [hosted connector](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto) for the remote endpoint's 8 tools, uptime, and OAuth 2.1 status. You can test the server online with [MCP Inspector](https://glama.ai/mcp/inspector) using a separate test workspace (keep production credentials out of shared test profiles).
 
 ### What the Claude Code Plugin Adds (`libretto@libretti`)
 
