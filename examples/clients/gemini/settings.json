@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "libretto": {
+      "httpUrl": "https://librettocms.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LIBRETTO_MCP_TOKEN}"
+      }
+    }
+  }
+}

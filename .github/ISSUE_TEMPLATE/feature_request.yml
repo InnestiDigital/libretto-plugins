@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement to skills, client configs, examples, evals, or libretto-files.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Client config / example
+        - Starter prompt / workflow
+        - Evals
+        - Skills / recipes
+        - libretto-files stdio server
+        - Documentation / README
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow is missing or harder than it should be?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true

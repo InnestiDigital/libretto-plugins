@@ -1,0 +1,75 @@
+{
+  "Libretto apply_ops batch": {
+    "prefix": "libretto-batch",
+    "description": "Scaffold a transactional Libretto apply_ops batch with baseRevisions and History message",
+    "body": [
+      "{",
+      "  \"requestId\": \"${1:00000000-0000-4000-8000-000000000000}\",",
+      "  \"baseRevisions\": {",
+      "    \"${2:content/page-id}\": ${3:1}",
+      "  },",
+      "  \"message\": \"${4:Home · update hero heading}\",",
+      "  \"operations\": [",
+      "    {",
+      "      \"name\": \"${5:tree.set_text}\",",
+      "      \"input\": {",
+      "        \"at\": { \"page\": \"${6:page-id}\" },",
+      "        \"node\": \"${7:node-id}\",",
+      "        \"text\": \"${8:New heading}\"",
+      "      }",
+      "    }",
+      "  ]",
+      "}"
+    ]
+  },
+  "Libretto dry_run_ops batch": {
+    "prefix": "libretto-dry-run",
+    "description": "Scaffold a Libretto dry_run_ops validation request",
+    "body": [
+      "{",
+      "  \"tool\": \"dry_run_ops\",",
+      "  \"arguments\": {",
+      "    \"requestId\": \"${1:00000000-0000-4000-8000-000000000001}\",",
+      "    \"baseRevisions\": {},",
+      "    \"message\": \"${2:Validate proposed edit}\",",
+      "    \"operations\": [",
+      "      {",
+      "        \"name\": \"${3:token.set}\",",
+      "        \"input\": {",
+      "          \"set\": \"${4:color}\",",
+      "          \"path\": \"${5:brand.accent}\",",
+      "          \"value\": \"${6:#1e40af}\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ]
+  },
+  "Libretto render_preview call": {
+    "prefix": "libretto-render-preview",
+    "description": "Scaffold a Libretto render_preview desktop/mobile screenshot or audit call",
+    "body": [
+      "{",
+      "  \"tool\": \"render_preview\",",
+      "  \"arguments\": {",
+      "    \"pageId\": \"${1:page-id}\",",
+      "    \"target\": \"${2|draft,live|}\",",
+      "    \"viewport\": \"${3|desktop,mobile|}\",",
+      "    \"mode\": \"${4|screenshot,audit|}\"",
+      "  }",
+      "}"
+    ]
+  },
+  "Libretto W3C DTCG token": {
+    "prefix": "libretto-dtcg-token",
+    "description": "Scaffold a W3C DTCG token entry",
+    "body": [
+      "\"${1:accent}\": {",
+      "  \"\\$type\": \"${2|color,dimension,fontFamily,fontWeight,number,duration|}\",",
+      "  \"\\$value\": \"${3:#1e40af}\",",
+      "  \"\\$description\": \"${4:Primary brand accent meeting WCAG AA 4.5:1 on paper}\"",
+      "}"
+    ]
+  }
+}

@@ -7,8 +7,8 @@
 // cost hundreds of thousands of tokens; this server reads the file from disk and sends the same batch itself, so the
 // conversation carries only the path and Libretto's answer.
 //
-// It talks to ${LIBRETTO_URL}/api/mcp with ${LIBRETTO_MCP_TOKEN} (both set by the plugin's .mcp.json) and needs
-// nothing but Node 18 or later.
+// It talks to ${LIBRETTO_URL}/api/mcp with ${LIBRETTO_MCP_TOKEN} (set in your MCP client config or plugin .mcp.json)
+// and needs nothing but Node 18 or later.
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { homedir } from 'node:os'
@@ -16,7 +16,8 @@ import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const SERVER = { name: 'libretto-files', version: '1.2.0' }
+const SERVER = { name: 'libretto-files', version: '1.2.2' }
+const MIN_NODE_MAJOR = 18
 const INSTRUCTIONS = 'Local stdio file uploader for a core Libretto CMS site. Use upload_media_file or upload_media_files to send local images, SVGs, PDFs, or videos (up to 20 MB each) into Media without placing file bytes in context, upload_font_file for WOFF2/WOFF/TTF/OTF font faces, and import_design_file for Tokens Studio, W3C DTCG, or Figma variables files (.zip or .json). Requires LIBRETTO_MCP_TOKEN (and optionally LIBRETTO_URL, defaulting to https://librettocms.com); pass siteId when the token reaches multiple sites, and use dryRun: true to validate before writing.'
 const MiB = 1024 * 1024
 /** The most of a file one door call carries, as the doors say: a larger file goes up through the admin. */
@@ -68,6 +69,7 @@ const COLOUR = { type: 'string', pattern: '^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'
 const TOOLS = [
   {
     name: 'upload_media_file',
+    title: 'Upload media file',
     description: 'Upload one file from this computer (an absolute path, a path starting with ~/, or relative to the working directory) into the core Libretto site\'s media library through the media.uploadFile door, without putting its bytes in the conversation. JPEG, PNG, GIF, WebP, SVG, MP4, WebM or PDF, at most 20 MB in one call; Libretto checks the file as Admin › Media does (type, size, content, the site\'s space) and says why when it refuses. A larger file or a ZIP archive goes up in Admin › Media, by a person. Give its alt text, caption and credit here (one string in the site\'s main language, or one per language); or, with `replaces` (a media id), the file becomes the new file of that entry, which keeps its words and folder, so every place that shows it follows. The upload is one step in History. The answer holds Libretto\'s answer: `id` (the media id: place it with tree.set_props `src: { "$media": "<id>" }`), `entryId` and `undo` (the call that takes the step back while it is the newest). For an SVG, `svgTextColor` names its colour that follows the text colour of the part drawing it, `svgAccentColor` the one that becomes its accent part.',
     inputSchema: {
       type: 'object',
@@ -86,10 +88,11 @@ const TOOLS = [
       required: ['path'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: 'Upload media file', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: 'upload_media_files',
+    title: 'Upload media files',
     description: `Upload many files from this computer into the core Libretto site's media library in one call: a list of \`paths\`, or the files of a \`directory\` whose name matches \`pattern\` (such as "*.jpg" or "*.{jpg,png,webp}"; \`recursive\` for its subfolders). At most ${MAX_FILES} files a call: for more, call again with the rest. A file whose name and size match one already in the library is skipped (\`skipExisting\`, true by default), so calling again after an interruption uploads only what is missing. Each file goes through the media.uploadFile door as its own step in History, checked as upload_media_file checks one; one refused file does not stop the others. The doors take 60 uploads a minute per token: past that the call waits a minute and goes on. A ZIP or a file over 20 MB is refused with where a person uploads it (Admin › Media). When a reference has the same picture in several widths (photo-480.jpg, photo-960.jpg, photo-1920.jpg), give only the largest: Libretto renders its own sizes. dryRun: true checks every file, the library and the site's space, sends one file as a dry run, and stores nothing. The answer counts the files and maps each uploaded file to its media id (\`uploaded\`), each skipped one to the id already in the library (\`skipped\`), and each refused one to the reason (\`refused\`).`,
     inputSchema: {
       type: 'object',
@@ -105,10 +108,11 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: 'Upload media files', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: 'upload_font_file',
+    title: 'Upload font file',
     description: 'Upload one font face from a WOFF2, WOFF, TTF or OTF file on this computer into the core Libretto site\'s fonts through the font.uploadFace door (an Administrator\'s), without putting its bytes in the conversation. One file is one face: give the family name, and its weight and style. A variable file draws a range of weights: give weight as [min, max] (for example [200, 800]), or leave weight out and Libretto reads the range from the file. Check the licence with the person first and record it in `licence`. Libretto stores the face as WOFF2; convert nothing yourself. At most 20 MB in one call; a face the library already holds is refused. The upload is one step in History; the answer holds Libretto\'s answer (`id`, the face\'s font id, and `undo`). Then point a fontFamily token at the family (token.set). A face\'s settings later: the font.setFace door; a Google Fonts family: the font.addGoogle door, through apply_ops.',
     inputSchema: {
       type: 'object',
@@ -135,10 +139,11 @@ const TOOLS = [
       required: ['path', 'name'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: 'Upload font file', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: 'import_design_file',
+    title: 'Import design system file',
     description: 'Import a design system file from this computer into the core Libretto site through the design.import door, as Editor › Design (Import and export) takes one, without putting its bytes in the conversation: a zip of Tokens Studio\'s multi-file layout (or the zip design.export answers), one Tokens Studio file, one plain DTCG file or a Figma variables export, .zip or .json, at most 20 MB in one call. It is an Administrator\'s. Every call dry-runs the door first. With dryRun true it stops there and answers the plan: how many values the file adds (`added`), changes (`changed`), keeps (`same`) and skips (`skipped`), each value in `rows`, the sets it adds (`newSets`) and the themes it makes or changes (`themes`); tell the person and wait for their yes. Without dryRun it then applies the import as one step, unless the plan changes nothing (`changes: 0`, `applied: false`). Libretto\'s refusals come back in its own words (a design that moved since the dry run: `stale_revision`, dry-run again). The answer holds Libretto\'s answer: the `plan`, and applied, `entryId`, `revisions`, `corrections` and `undo`, the call that takes the whole import back while it is the newest step.',
     inputSchema: {
       type: 'object',
@@ -150,16 +155,16 @@ const TOOLS = [
       required: ['path'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: 'Import design system file', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
 ]
 
-const NEW_TOKEN = 'make a new token in the admin, in Account › Agents, set it with /plugin configure libretto@libretti and start a new session.'
+const NEW_TOKEN = 'make a new token in Libretto (Account › Agents), set LIBRETTO_MCP_TOKEN in your MCP client config (or run /plugin configure libretto@libretti in Claude Code), and restart your client.'
 
 function endpoint() {
   const base = (process.env.LIBRETTO_URL || 'https://librettocms.com').replace(/\/+$/, '')
   const token = process.env.LIBRETTO_MCP_TOKEN
-  if (!token) throw new LibrettoError('No Libretto token: set it with /plugin configure libretto@libretti (Libretto site token) or in LIBRETTO_MCP_TOKEN, then restart Claude Code.')
+  if (!token) throw new LibrettoError('No Libretto token: set LIBRETTO_MCP_TOKEN in your MCP client config (or run /plugin configure libretto@libretti in Claude Code) and restart your client.')
   return { url: `${base}/api/mcp`, token }
 }
 
@@ -467,7 +472,7 @@ const handlers = {
     if (!handler) throw Object.assign(new Error(`Unknown tool ${params?.name}`), { code: -32602 })
     try {
       const value = await handler(params.arguments ?? {})
-      return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value }
+      return { content: [{ type: 'text', text: JSON.stringify(value) }] }
     } catch (error) {
       if (!(error instanceof LibrettoError)) throw error
       const value = { error: error.message, details: error.details ?? null }
@@ -480,26 +485,111 @@ function write(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`)
 }
 
-const lines = createInterface({ input: process.stdin })
-lines.on('line', async (line) => {
-  if (!line.trim()) return
-  let message
+function helpText() {
+  return [
+    `libretto-files ${SERVER.version} — local stdio MCP server for Libretto CMS`,
+    '',
+    'Usage:',
+    '  libretto-files              Start the MCP stdio server',
+    '  libretto-files --doctor     Check Node, LIBRETTO_URL, LIBRETTO_MCP_TOKEN, and remote connectivity',
+    '  libretto-files --version    Print server version',
+    '  libretto-files --help       Show this help text',
+    '',
+    'Environment variables:',
+    '  LIBRETTO_URL                Libretto base URL (default: https://librettocms.com)',
+    '  LIBRETTO_MCP_TOKEN          Scoped Bearer token from Account › Agents (required for tool calls)',
+    '',
+    'Tools:',
+    ...TOOLS.map(tool => `  ${tool.name.padEnd(22)} ${tool.title}`),
+    '',
+    'Docs: https://docs.librettocms.com/start/connect-agent',
+  ].join('\n')
+}
+
+async function runDoctor() {
+  const checks = []
+  const record = (ok, label, detail) => {
+    checks.push(ok)
+    process.stdout.write(`${ok ? 'PASS' : 'FAIL'}  ${label}: ${detail}\n`)
+  }
+
+  const nodeMajor = Number(process.versions.node.split('.')[0])
+  record(nodeMajor >= MIN_NODE_MAJOR, 'Node.js', `${process.versions.node} (requires >=${MIN_NODE_MAJOR})`)
+
+  const rawUrl = (process.env.LIBRETTO_URL || 'https://librettocms.com').replace(/\/+$/, '')
+  let validUrl = false
   try {
-    message = JSON.parse(line)
-  } catch (error) {
-    write({ jsonrpc: '2.0', id: null, error: { code: -32700, message: `Parse error: ${error.message}` } })
-    return
+    const parsed = new URL(rawUrl)
+    validUrl = parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    validUrl = false
   }
-  const handler = handlers[message.method]
-  if (message.id === undefined) return
-  if (!handler) {
-    write({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: `Method not found: ${message.method}` } })
-    return
+  record(validUrl, 'LIBRETTO_URL', validUrl ? `${rawUrl}/api/mcp` : `invalid URL (${rawUrl})`)
+
+  const token = process.env.LIBRETTO_MCP_TOKEN
+  const hasToken = typeof token === 'string' && token.length > 0
+  record(hasToken, 'LIBRETTO_MCP_TOKEN', hasToken ? `set (${token.length} chars, value hidden)` : 'missing — create one in Account › Agents and export LIBRETTO_MCP_TOKEN')
+
+  if (validUrl && hasToken) {
+    try {
+      const remote = await remoteSession()
+      record(true, 'initialize', `connected to ${rawUrl}/api/mcp`)
+      try {
+        const context = await remote.call('site_context', {})
+        if (Array.isArray(context?.sites)) {
+          record(true, 'site_context', `token reaches ${context.sites.length} sites (pass siteId on tool calls)`)
+        } else {
+          const label = context?.site?.name ?? context?.site?.id ?? 'site'
+          const engine = context?.engine ?? 'unknown'
+          record(engine === 'core', 'site_context', engine === 'core' ? `${label} (engine: core)` : `${label} (engine: ${engine}; requires core)`)
+        }
+      } catch (error) {
+        record(false, 'site_context', error.message)
+      }
+    } catch (error) {
+      record(false, 'initialize', error.message)
+    }
   }
-  try {
-    write({ jsonrpc: '2.0', id: message.id, result: await handler(message.params) })
-  } catch (error) {
-    process.stderr.write(`[libretto-files] ${message.method} failed: ${error.stack ?? error}\n`)
-    write({ jsonrpc: '2.0', id: message.id, error: { code: error.code ?? -32603, message: error.message } })
-  }
-})
+
+  process.exitCode = checks.every(Boolean) ? 0 : 1
+}
+
+function startStdio() {
+  const lines = createInterface({ input: process.stdin })
+  lines.on('line', async (line) => {
+    if (!line.trim()) return
+    let message
+    try {
+      message = JSON.parse(line)
+    } catch (error) {
+      write({ jsonrpc: '2.0', id: null, error: { code: -32700, message: `Parse error: ${error.message}` } })
+      return
+    }
+    const handler = handlers[message.method]
+    if (message.id === undefined) return
+    if (!handler) {
+      write({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: `Method not found: ${message.method}` } })
+      return
+    }
+    try {
+      write({ jsonrpc: '2.0', id: message.id, result: await handler(message.params) })
+    } catch (error) {
+      process.stderr.write(`[libretto-files] ${message.method} failed: ${error.stack ?? error}\n`)
+      write({ jsonrpc: '2.0', id: message.id, error: { code: error.code ?? -32603, message: error.message } })
+    }
+  })
+}
+
+const args = process.argv.slice(2)
+if (args.includes('--version') || args.includes('-v')) {
+  process.stdout.write(`${SERVER.version}\n`)
+} else if (args.includes('--help') || args.includes('-h')) {
+  process.stdout.write(`${helpText()}\n`)
+} else if (args.includes('--doctor')) {
+  await runDoctor()
+} else if (args.length > 0) {
+  process.stderr.write(`Unknown option: ${args.join(' ')}. Run libretto-files --help for usage.\n`)
+  process.exitCode = 2
+} else {
+  startStdio()
+}

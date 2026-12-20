@@ -13,8 +13,7 @@ On a core site every change an agent may make has an op or a door. What it may n
 |---|---|
 | `operation_forbidden` with a `place` and an `href` (what only a person does: the site's email settings, deleting a site, packages, people and teams, agent tokens, downloading a form's messages, triaging reports; accepting a hard-to-read contrast without the token's contrast grant; or what your role may not) | Tell the person what is theirs to do and give them the `href`. With Chrome, open it for them in a new tab. They act; you do not. |
 | `upload_too_large` or `upload_archive` (a file over 20 MB, a ZIP), or the same from `libretto-files` | The person uploads it in Admin › Media (`urls.places["media"]`; a ZIP becomes a folder there). Then read `media` and place the file by its name. |
-| `operation_not_on_core` | Not a browser job: its message names the op or door to use. Use it. |
-| `operation_unknown`, or nothing does what the person needs | Not a browser job either: tell the person, and report it (`libretto-report-issue`, category `missing-capability`). |
+| `operation_unknown`, or nothing does what the person needs (including retired names from older engines) | Not a browser job: search `discover_operations` for the current op or door; if none exists, tell the person and report it (`libretto-report-issue`, category `missing-capability`). |
 | A publish or a rollback the person wants to press themselves | Open Publishing (`urls.places["publishing"]`) for them. The rule of the go is the same (`libretto-publish`). |
 | What a visitor sees after a publish | First `render_preview` with `"target": "live"`; with Chrome, the public page (below). |
 

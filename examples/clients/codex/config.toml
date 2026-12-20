@@ -1,0 +1,3 @@
+[mcp_servers.libretto]
+url = "https://librettocms.com/api/mcp"
+bearer_token_env_var = "LIBRETTO_MCP_TOKEN"

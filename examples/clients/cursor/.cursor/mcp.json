@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "libretto": {
+      "url": "https://librettocms.com/api/mcp"
+    }
+  }
+}
