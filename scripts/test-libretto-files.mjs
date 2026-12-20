@@ -97,6 +97,7 @@ try {
     const run = spawnSync(process.execPath, [launcher, server], { input: INITIALIZE, encoding: 'utf8', timeout: 20_000 })
     assert.equal(run.status, 0, run.stderr)
     assert.match(run.stdout, /"serverInfo":\{"name":"libretto-files"/)
+    assert.match(run.stdout, /"instructions":"Local stdio file uploader for a core Libretto CMS site\./)
   })
   if (nodeOnGuiPath || fixedNodes.length > 0) skip('without any Node the launcher says what to install', `this machine has node at ${[...fixedNodes, ...(nodeOnGuiPath ? ['the app PATH'] : [])].join(', ')}`)
   else {

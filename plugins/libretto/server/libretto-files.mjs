@@ -17,6 +17,7 @@ import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const SERVER = { name: 'libretto-files', version: '1.2.0' }
+const INSTRUCTIONS = 'Local stdio file uploader for a core Libretto CMS site. Use upload_media_file or upload_media_files to send local images, SVGs, PDFs, or videos (up to 20 MB each) into Media without placing file bytes in context, upload_font_file for WOFF2/WOFF/TTF/OTF font faces, and import_design_file for Tokens Studio, W3C DTCG, or Figma variables files (.zip or .json). Requires LIBRETTO_MCP_TOKEN (and optionally LIBRETTO_URL, defaulting to https://librettocms.com); pass siteId when the token reaches multiple sites, and use dryRun: true to validate before writing.'
 const MiB = 1024 * 1024
 /** The most of a file one door call carries, as the doors say: a larger file goes up through the admin. */
 const MAX_CALL_BYTES = 20 * MiB
@@ -457,6 +458,7 @@ const handlers = {
     protocolVersion: params?.protocolVersion ?? '2025-06-18',
     capabilities: { tools: {} },
     serverInfo: SERVER,
+    instructions: INSTRUCTIONS,
   }),
   ping: () => ({}),
   'tools/list': () => ({ tools: TOOLS }),
