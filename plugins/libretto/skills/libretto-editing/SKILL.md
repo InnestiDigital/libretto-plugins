@@ -99,8 +99,7 @@ A refused batch changes nothing. The answer says why in `message`, with a `code`
 | `stale_revision` (with `paths`) | Someone changed those paths since you read them. Read again, rebuild the batch on the new revisions, send it again. |
 | `missing_base_revision` (with `paths`) | The batch writes a path its `baseRevisions` does not name: take it from a fresh `site_context`. |
 | `operation_forbidden` | Your role, or any agent, may not. The sentence says who can; `place` and its link `href` say where. Hand the person the link (what only a person does: [person-only acts](../../reference/operations/person-only.md)). |
-| `operation_not_on_core` | A name of Libretto's old engine. The message names the op or door to use instead: use it. |
-| `operation_unknown` | No op of this site has that name: find it with `discover_operations`. |
+| `operation_unknown` | No op of this site has that name (including retired names from older engines): find the current op or door with `discover_operations`. |
 | A core op's own code (`op_target`, `page.slug`, `css.grammar`, ...) with `paths` and `opIndex` | The op at `opIndex` was refused for that reason: fix its input. The op's description lists its refusals. |
 | `rate_limited` | A door's limit per token (60 uploads a minute, 60 emails an hour, 10 sites an hour): wait and send it again. |
 

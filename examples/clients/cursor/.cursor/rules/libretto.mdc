@@ -1,0 +1,18 @@
+---
+description: Rules for editing Libretto CMS safely over MCP
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Libretto CMS Agent Rules
+
+- Always start with `site_context` to inspect accessible sites, page IDs, locales, and `baseRevisions`. If multiple sites exist, confirm which site before mutating.
+- Discover exact schemas on demand with `discover_operations` (never guess operation names).
+- Always run `dry_run_ops` before `apply_ops` for multi-op or structural edits, passing current `baseRevisions`.
+- Give every write batch a fresh UUID `requestId` and a clear human-readable `message` for History in the user's language.
+- On `stale_revision`, call `site_context { only: "baseRevisions" }`, re-read changed resources, and re-propose the diff — never force-overwrite human edits.
+- Use design tokens (`{ "$token": "..." }`) instead of raw hex or pixel values wherever a token exists.
+- After layout, typography, translation, or token changes, call `render_preview` at both desktop (`1440px`) and mobile (`390px`) and inspect contrast findings.
+- NEVER pass `confirmed: ["publish"]` or `confirmed: ["destructive"]` unless the human explicitly approved that exact release or deletion in the current message.
+- Keep visitor PII locked; if `token_visitor_data_denied` is returned, ask the human to opt in explicitly in Account › Agents instead of retrying.
+- If an operation is missing or a refusal looks wrong, report it with `report_issue`.

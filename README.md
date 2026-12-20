@@ -1,28 +1,61 @@
 # Libretto — Agent-First CMS MCP Server & Claude Code Plugin
 
 [![Libretto MCP server](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins/badges/score.svg)](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins)
+[![CI](https://github.com/InnestiDigital/libretto-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/InnestiDigital/libretto-plugins/actions/workflows/ci.yml)
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=libretto&config=eyJ1cmwiOiJodHRwczovL2xpYnJldHRvY21zLmNvbS9hcGkvbWNwIn0=)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Libretto_MCP-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=libretto&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Flibrettocms.com%2Fapi%2Fmcp%22%7D)
 
-[English](#english) · [Italiano](#italiano) · [Create a free studio workspace](https://librettocms.com/register) · [Docs](https://docs.librettocms.com/start/connect-claude)
+[English](#english) · [Italiano](#italiano) · [Create a free studio workspace](https://librettocms.com/register) · [Docs](https://docs.librettocms.com/start/connect-agent) · [Examples](examples/)
 
 ---
 
 ## English
 
-**Libretto** ([librettocms.com](https://librettocms.com)) is an agent-first, multi-tenant visual CMS for design studios and AI-native web teams—unifying structured web authoring, W3C DTCG design systems, declarative motion, and guardrailed **CMYK PDF/X-4** print canvases in one validated workspace.
+**Libretto** ([librettocms.com](https://librettocms.com)) is an agent-first, multi-tenant visual CMS for design studios and AI-native web teams—unifying structured web authoring, W3C DTCG design systems, declarative CSS/WAAPI motion, and guardrailed **CMYK PDF/X-4** print canvases in one validated workspace.
 
 Agents connect over **Streamable HTTP MCP** (`https://librettocms.com/api/mcp`) using **OAuth 2.1** browser sign-in or scoped workspace Bearer tokens. Every edit is schema-validated, dry-runnable, visually previewed, and recorded as an atomically undoable step in revision history. Changes land in draft; the public site changes only when a person publishes.
 
 > **Start free forever:** [Create a Studio Sandbox workspace at librettocms.com/register](https://librettocms.com/register) — instant console entry, full 8-tool MCP access, W3C DTCG design tokens, and Print Studio Compose with no credit card required.
 
-### Quick Connect (Remote MCP over OAuth 2.1)
+### Benchmarks (Context Cost & Verification)
 
-**Claude Code (1-line OAuth 2.1 setup):**
+Instead of registering hundreds of bloated tool definitions into every prompt, Libretto exposes **8 composable tools** backed by progressive discovery (`offline-word4-v1` deterministic tokenizer):
+
+| Metric | Naive Approach | Libretto MCP | Reduction |
+| :--- | ---: | ---: | ---: |
+| Tool definitions + instructions (8 tools vs. 206 raw ops) | 1,404,104 tok | **15,797 tok** (14,893 wire + 904 instructions) | **−98.9%** |
+| `discover_operations` progressive index | 36,223 tok | **1,370 tok** | **−96.2%** |
+| 7 seeded core sites combined first-contact budget | 285,721 tok | **33,083 tok** (median 4,060 tok/site) | **−88.4%** |
+
+Additional verified engineering baselines:
+- **Visual regression:** `0-pixel` tolerance on dual offline `render_preview` captures (`1440 × 900` desktop and `390 × 844` mobile).
+- **Print Studio PDF/X-4:** `14` automated ISO 15930-7 structural checks.
+- **Motion IP:** `0` GSAP dependencies (pure CSS scroll-driven animations + WAAPI).
+
+### Quick Connect (All MCP Clients)
+
+Endpoint: **`https://librettocms.com/api/mcp`** (Streamable HTTP, OAuth 2.1 with PKCE S256 or Bearer token).
+
+#### 1. Claude Code (OAuth 2.1 — recommended)
+
+For remote editing with zero static tokens:
 
 ```bash
 claude mcp add --transport http libretto https://librettocms.com/api/mcp
 ```
 
-**Cursor, VS Code, Codex, or any Streamable HTTP MCP client (`mcp.json`):**
+Or install the full **Claude Code plugin** (`libretto@libretti`), which connects `libretto` over OAuth 2.1 by default and adds local `libretto-files` uploads plus 7 skills:
+
+```text
+/plugin marketplace add InnestiDigital/libretto-plugins
+/plugin install libretto@libretti
+```
+
+> Choose either `claude mcp add ... libretto` or the plugin `libretto@libretti`—not both—to avoid registering duplicate `libretto` servers.
+
+#### 2. Cursor (`.cursor/mcp.json`)
+
+Copy [examples/clients/cursor/.cursor/mcp.json](examples/clients/cursor/.cursor/mcp.json) (and optional rules [examples/clients/cursor/.cursor/rules/libretto.mdc](examples/clients/cursor/.cursor/rules/libretto.mdc)), or click the **Add to Cursor** badge above:
 
 ```json
 {
@@ -34,11 +67,82 @@ claude mcp add --transport http libretto https://librettocms.com/api/mcp
 }
 ```
 
-**Claude Desktop & claude.ai:** open **Settings › Connectors**, add `https://librettocms.com/api/mcp`, and sign in with your Libretto account in the browser.
+#### 3. VS Code (`.vscode/mcp.json`)
+
+VS Code uses top-level `"servers"` and requires `"type": "http"`. Copy [examples/clients/vscode/.vscode/mcp.json](examples/clients/vscode/.vscode/mcp.json) (and optional snippets [examples/clients/vscode/.vscode/libretto.code-snippets](examples/clients/vscode/.vscode/libretto.code-snippets)), or click the **Install in VS Code** badge above:
+
+```json
+{
+  "servers": {
+    "libretto": {
+      "type": "http",
+      "url": "https://librettocms.com/api/mcp"
+    }
+  }
+}
+```
+
+#### 4. Claude Desktop & claude.ai
+
+Open **Settings › Connectors**, add **`https://librettocms.com/api/mcp`**, and complete OAuth 2.1 sign-in with your Libretto account in the browser.
+
+#### 5. Codex (`~/.codex/config.toml`)
+
+Codex configures MCP servers in TOML. Copy [examples/clients/codex/config.toml](examples/clients/codex/config.toml) and export `LIBRETTO_MCP_TOKEN` from **Account › Agents**:
+
+```toml
+[mcp_servers.libretto]
+url = "https://librettocms.com/api/mcp"
+bearer_token_env_var = "LIBRETTO_MCP_TOKEN"
+```
+
+#### 6. Gemini CLI (`~/.gemini/settings.json`)
+
+Gemini CLI uses `"httpUrl"`. Copy [examples/clients/gemini/settings.json](examples/clients/gemini/settings.json):
+
+```json
+{
+  "mcpServers": {
+    "libretto": {
+      "httpUrl": "https://librettocms.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LIBRETTO_MCP_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+#### 7. Antigravity (`~/.gemini/antigravity/mcp_config.json`)
+
+Antigravity uses `"serverUrl"`. Copy [examples/clients/antigravity/mcp_config.json](examples/clients/antigravity/mcp_config.json) and replace the token placeholder:
+
+```json
+{
+  "mcpServers": {
+    "libretto": {
+      "serverUrl": "https://librettocms.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_LIBRETTO_MCP_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+#### 8. Raw Streamable HTTP (`curl`)
+
+Streamable HTTP requires **both** `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Omitting `Accept` returns HTTP `406`. See [examples/clients/curl/quickstart.sh](examples/clients/curl/quickstart.sh):
+
+```bash
+curl -sS -X POST https://librettocms.com/api/mcp \
+  -H "Authorization: Bearer $LIBRETTO_MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"site_context","arguments":{}}}'
+```
 
 ### Eight Transactional MCP Tools
-
-Instead of exposing hundreds of bloated tool definitions into LLM context, Libretto exposes **8 composable tools** backed by progressive schema discovery and atomic transactional batches:
 
 | Tool | Mode | Purpose |
 | :--- | :---: | :--- |
@@ -51,15 +155,23 @@ Instead of exposing hundreds of bloated tool definitions into LLM context, Libre
 | `compare_reference` | Read-only | Pixel-diff a draft page or section against a reference image or public HTTPS page. |
 | `report_issue` | Support | Open a structured ticket visible in **Account › Reports** when an operation is missing or rejected unexpectedly. |
 
+### Examples, Prompts, Workflows & Evals
+
+Explore the ready-to-run [`examples/`](examples/) directory:
+- **Client configs:** [`examples/clients/`](examples/clients/) (Cursor MCP + `.mdc` rules, VS Code MCP + snippets, Codex TOML, Gemini CLI JSON, Antigravity JSON, `curl` quickstart).
+- **8 starter prompts:** [`examples/prompts/`](examples/prompts/) (orientation, copy update, DTCG tokens, EN→IT translation, accessibility audit, CMYK PDF/X-4 poster, reference diff, client handover prep).
+- **Multi-agent workflow:** [examples/workflows/multi-agent-concurrent-editing.md](examples/workflows/multi-agent-concurrent-editing.md) (Designer + Translator + QA using scoped revisions safely).
+- **Deterministic evals:** [`examples/evals/`](examples/evals/) (10 eval specs with expected tool chains and refusal assertions).
+
 ### Inspect & Test Online (Glama)
 
 Use the [Glama server listing](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins) to browse the local `libretto-files` server's tools and check its quality score, or view the [hosted connector](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto) for the remote endpoint's 8 tools, uptime, and OAuth 2.1 status. You can test the server online with [MCP Inspector](https://glama.ai/mcp/inspector) using a separate test workspace (keep production credentials out of shared test profiles).
 
 ### What the Claude Code Plugin Adds (`libretto@libretti`)
 
-This repository also ships the official **Libretto 1.x Claude Code plugin** (sites on the older engine keep version `0.5.x`). Beyond the remote `libretto` MCP endpoint, the plugin adds:
+Beyond the remote `libretto` MCP endpoint (connected via OAuth 2.1 by default), the plugin adds:
 
-- the lightweight local `libretto-files` stdio server, which uploads images, PDFs, and videos from your machine into the Media library, font files (WOFF2/WOFF/TTF/OTF) into the site, and design-system files (Tokens Studio, W3C DTCG, Figma variables) directly into the site's design system (requires Node 18+);
+- the zero-dependency local `libretto-files` stdio server (`@librettocms/files-mcp`, Node 18+), which uploads images, PDFs, and videos from your machine into the Media library, font files (WOFF2/WOFF/TTF/OTF) into the site, and design-system files (Tokens Studio, W3C DTCG, Figma variables) directly into the site's design system;
 - seven specialized skills that teach Claude how to work cleanly on Libretto:
   - `libretto-site-brief`: for a new site, gathers purpose, audience, tone, look, reference site, and logo before applying the design system;
   - `libretto-editing`: copy, styles, sections and presets, components, images, header and footer, menus, collections, translations, and motion—each step undoable on its own;
@@ -70,28 +182,40 @@ This repository also ships the official **Libretto 1.x Claude Code plugin** (sit
   - `libretto-report-issue`: files a ticket for the Libretto team when something is missing or broken;
 - step-by-step recipes (`plugins/libretto/reference/recipes/`) and generated operation docs (`plugins/libretto/reference/operations/`).
 
-### Prerequisites (Plugin Install)
+### Local Uploader CLI (`libretto-files` / `@librettocms/files-mcp`)
 
-- [Claude Code](https://code.claude.com/docs) installed.
-- A Libretto site on the core engine and an account with access as Content author, Designer, or Administrator. Don't have a workspace yet? [Create a free studio workspace at librettocms.com/register](https://librettocms.com/register).
-- A scoped token (for `libretto-files` and token-based CLI sessions). In the admin, open **Account › Agents**, name the token (for example `Claude Code, laptop`), choose what it reaches (one site, selected sites, or every site in your workspace) and its lifetime (30 or 90 days), and copy the token once.
+The zero-dependency uploader supports `--help`, `--version`, and `--doctor`:
 
-The token acts for you, on the sites it reaches, with your role on each (never above your current role). With a multi-site token, Claude asks which site to work on unless you named it, names the site on every call, and every answer names it back.
+```bash
+node plugins/libretto/server/libretto-files.mjs --version
+node plugins/libretto/server/libretto-files.mjs --help
+LIBRETTO_MCP_TOKEN="<token>" node plugins/libretto/server/libretto-files.mjs --doctor
+```
+
+Once published to npm as `@librettocms/files-mcp`, you can also run `npx -y @librettocms/files-mcp --doctor`.
+
+### Prerequisites (Plugin Install & Local Uploads)
+
+- [Claude Code](https://code.claude.com/docs) (or any MCP client above) installed.
+- A Libretto workspace and site with Content author, Designer, or Administrator access. Don't have one yet? [Create a free studio workspace at librettocms.com/register](https://librettocms.com/register).
+- **Optional for remote `libretto` (uses OAuth 2.1); required for `libretto-files` and CI/token clients:** a scoped token created in **Account › Agents** (choose one site, selected sites, or every site, and 30 or 90 days lifetime).
+
+The token acts for you, on the sites it reaches, with your role on each (never above your current role). With a multi-site token, the agent asks which site to work on unless you named it, passes `siteId` on every call, and every answer names the site back.
 
 ### Install the Claude Code Plugin
 
-The step-by-step guide, from registration to the first prompt, is [Connect Claude to Libretto](https://docs.librettocms.com/start/connect-claude).
+The step-by-step guide, from registration to the first prompt, is [Connect Agents to Libretto](https://docs.librettocms.com/start/connect-agent).
 
 1. In Claude Code, add the marketplace:
-   ```
+   ```text
    /plugin marketplace add InnestiDigital/libretto-plugins
    ```
 2. Install the plugin:
-   ```
+   ```text
    /plugin install libretto@libretti
    ```
-3. Claude Code asks for the plugin's two settings. In **Token del sito Libretto / Libretto site token**, paste the token: it is stored in the system keychain, never in a file. Leave **Indirizzo di Libretto / Libretto address** as `https://librettocms.com` unless you use a test install.
-   If it does not ask, or to change them later: `/plugin`, choose Libretto, then **Configure**.
+3. The remote `libretto` server signs in via **OAuth 2.1** in your browser automatically. To enable local file uploads (`libretto-files`), paste your scoped token into **Token del sito Libretto / Libretto site token** (stored in the system keychain, never in a file). Leave **Indirizzo di Libretto / Libretto address** as `https://librettocms.com` unless you use a test install.
+   To change settings later: `/plugin`, choose **libretto**, then **Configure**.
 4. Restart Claude Code and type `/mcp`: `libretto` and `libretto-files` show as connected.
 
 From a terminal the same steps are:
@@ -99,15 +223,16 @@ From a terminal the same steps are:
 ```bash
 claude plugin marketplace add InnestiDigital/libretto-plugins
 claude plugin install libretto@libretti
+# Optional (required for local libretto-files uploads):
 claude plugin configure libretto@libretti --values-stdin   # paste {"libretto_token":"<token>"} and press Ctrl-D
-claude mcp list                                            # libretto: ✔ Connected
+claude mcp list
 ```
 
-With `--scope project` the marketplace and the plugin apply to the project folder only.
+With `--scope project` the marketplace and plugin apply to the project folder only.
 
-### Or: Environment Variables
+### Environment Variables (CI, Scripts & Local Uploads)
 
-`LIBRETTO_MCP_TOKEN` and `LIBRETTO_URL`, when set in the terminal Claude Code starts from, take precedence over the plugin settings. Use them on a shared computer, in a script, or to try another install without touching the configuration.
+`LIBRETTO_MCP_TOKEN` and `LIBRETTO_URL`, when set in the terminal your client starts from, take precedence over plugin settings.
 
 **macOS (zsh).** Keep the token in the Keychain:
 ```bash
@@ -119,232 +244,121 @@ echo 'export LIBRETTO_MCP_TOKEN="$(security find-generic-password -s libretto-mc
 
 **Windows (PowerShell).** `[Environment]::SetEnvironmentVariable("LIBRETTO_MCP_TOKEN", "<token>", "User")`, then reopen PowerShell.
 
-A test install: `export LIBRETTO_URL="http://localhost:3000"`.
+Test install override: `export LIBRETTO_URL="http://localhost:3000"`.
 
-### In the Claude Desktop App
+### Troubleshooting
 
-The desktop app reads the token only from the plugin settings (or connects via OAuth 2.1 under **Settings › Connectors**). A variable in `~/.zshrc` or `~/.bashrc` does not reach an app opened from the Dock, Finder, or the Start menu: it is only for Claude Code started from a terminal. In the app, type `/plugin`, choose **libretto**, then **Configure**, and paste the token; or, in a terminal, `claude plugin configure libretto@libretti --values-stdin` with `{"libretto_token":"<token>"}`. Then start a new session.
-
-### If the Connection Answers 401
-
-The token is wrong, expired, revoked, or was made before your Libretto was reset. Make a new one in the admin, in **Account › Agents**, replace it in the plugin settings (`/plugin configure libretto@libretti`, or `/plugin` › **libretto** › **Configure** in the desktop app) and start a new session. If you use `LIBRETTO_MCP_TOKEN` in a terminal, replace it there: it wins.
-
-### If `libretto-files` Does Not Connect
-
-`libretto` works but `libretto-files` shows as not connected (in the desktop app: "connection failed"), and Claude cannot upload images or fonts: the plugin cannot find Node.js. An app opened from the Dock or Finder does not see your terminal's `PATH`. The plugin also looks where Homebrew, the nodejs.org installer, nvm, Volta, fnm, mise, and asdf usually put Node; if it still finds none:
-
-- install the **LTS** from [nodejs.org](https://nodejs.org) (it goes to `/usr/local/bin`, where the plugin always finds it), then restart the app;
-- or, if you start Claude Code from a terminal, set `LIBRETTO_NODE` to the path of a Node 18 or later (`export LIBRETTO_NODE="$(command -v node)"`).
-
-**Windows.** The plugin starts `libretto-files` with `sh`, which is there when Git for Windows is installed with its Unix tools on the `PATH`. Otherwise set the user variable `LIBRETTO_NODE` to `node` once (`[Environment]::SetEnvironmentVariable("LIBRETTO_NODE", "node", "User")`) and reopen the app.
+- **HTTP 401:** Reconnect via OAuth 2.1 in your MCP client, or create a new token in **Account › Agents**, update `LIBRETTO_MCP_TOKEN` (or `/plugin configure libretto@libretti` in Claude Code), and restart your client.
+- **`libretto-files` fails to connect:** GUI apps launched from the Dock/Finder do not inherit your shell `PATH`. Install Node.js **LTS** from [nodejs.org](https://nodejs.org) (installed to `/usr/local/bin`) or set `LIBRETTO_NODE` to a Node 18+ binary (`export LIBRETTO_NODE="$(command -v node)"`). On Windows, install Git for Windows (with Unix tools on `PATH`) or set `LIBRETTO_NODE=node`. Run `node plugins/libretto/server/libretto-files.mjs --doctor` to verify connectivity end-to-end.
+- **Claude Desktop app environment variables:** Variables in `~/.zshrc` / `~/.bashrc` do not reach GUI apps. Use **Settings › Connectors** (OAuth 2.1) for remote editing, or configure the plugin token via `/plugin` › **libretto** › **Configure**.
 
 ### A First Prompt
 
-```
+```text
 Use Libretto: on the Services page, update the "Restoration" section heading to "Architectural restoration".
 Dry run first, show me what changes, and apply only if it is clean. Do not publish.
 ```
 
-Claude reads the page, builds the change, validates it with `dry_run_ops`, applies it with `apply_ops`, and inspects the visual preview; the change is one step of History, which Claude can undo while it is the newest. Publish when you are ready (or ask Claude: "publish").
+See all 8 starter prompts in [`examples/prompts/`](examples/prompts/).
 
-### Reviewing a draft change
+### Reviewing a Draft Change
 
 Ask your agent to include a link to **History** and the name of the saved step. On an eligible static page, choose **Review** on the latest visible agent step for that page. Switch between **Before** and **After** at the same width. **Edit current draft** opens the latest draft, which may include later edits. Reviewing a change does not publish it.
 
 ### Seeing the Result in Chrome
 
-With the Claude in Chrome extension connected, Claude opens the draft preview and the admin editor in your Chrome, takes screenshots before and after (desktop and phone), and reports any mismatch. Sign in to the admin in that Chrome first: Claude never types passwords and never accepts a browser confirmation dialog. It looks without touching anything; when something is yours to do, it opens the admin place for it and tells you what to do, but you press the button. Without Chrome it uses the server's `render_preview` screenshots.
+With the Claude in Chrome extension connected, Claude opens the draft preview and the admin editor in your Chrome, takes screenshots before and after (desktop and phone), and reports any mismatch. Sign in to the admin in that Chrome first: Claude never types passwords and never accepts a browser confirmation dialog. Without Chrome it uses the server's `render_preview` screenshots.
 
 ### Images & Fonts
 
-Point Claude at a file on your computer ("put ~/Pictures/photo.jpg in the Restoration section"): the `libretto-files` server uploads it into the Media library (images, SVGs, PDFs, and videos up to 20 MB each), then Claude places it and writes its alt text. A whole folder works too ("upload the photos in ~/Pictures/site"): Claude uploads them 50 at a time, skips files already in the library, and reports any refusal. A file over 20 MB or a ZIP you upload yourself in **Admin › Media**, then give Claude the file name. Fonts work the same way: Claude uploads a WOFF2, WOFF, TTF, or OTF file you hold the licence for, or adds a Google Fonts family.
+Point your agent at a file on your computer ("put ~/Pictures/photo.jpg in the Restoration section"): `libretto-files` uploads it into Media (images, SVGs, PDFs, and videos up to 20 MB each), then the agent places it and writes alt text. Folders work too (50 files per call, skipping duplicates already in the library). Files over 20 MB or ZIP archives go up in **Admin › Media**. Fonts (WOFF2, WOFF, TTF, OTF) upload via `upload_font_file`, or import from Google Fonts via `font.addGoogle`.
 
-### Tickets
+### Feedback & Tickets
 
-When Libretto cannot do something, refuses a change that looks right, or gets it wrong, Claude opens a ticket for the Libretto team (visible in **Account › Reports**, with responses) and gives you its id.
+- **Private tenant issues / unexpected MCP refusals:** call `report_issue` (visible in **Account › Reports** with responses).
+- **Public plugin bugs, client configs, examples, and feature requests:** open an issue in this repository using the issue templates.
 
-### Revoke the Token
+### Revoke Access
 
-In the admin, **Account › Agents**: in the token's "…" menu, choose **Revoke**. It stops working at once. Then uninstall the plugin with `/plugin uninstall libretto@libretti` (which also removes the stored token) and, if you set it, remove `LIBRETTO_MCP_TOKEN` from your shell profile. A token also stops working when it expires, when you lose access to the site, or when your role changes to one without agent access.
+In **Account › Agents**, open the token's "…" menu and choose **Revoke** (or revoke the OAuth grant immediately). Uninstall the plugin with `/plugin uninstall libretto@libretti` and remove `LIBRETTO_MCP_TOKEN` from your shell profile if set.
 
 ### Security & Role Guardrails
 
-- **OAuth 2.1 + Scoped Tokens:** Claude Desktop, claude.ai, Claude Code, and other Streamable HTTP clients can connect directly to `https://librettocms.com/api/mcp` via OAuth 2.1 browser consent or revocable Bearer tokens.
-- **Role Enforcement:** Agents only perform actions permitted by your role on each site: Content author edits texts, pages, sections, and collections; Designer also edits structure, languages, and settings; Administrator also edits the design system and integrations.
-- **Visitor Privacy by Default:** Form submissions and member records are blocked by default on every token and OAuth grant (`token_visitor_data_denied`): a person can opt in per token in **Account › Agents**.
-- **Person-Only Safeguards:** Email settings (Settings › Email), people and tokens (Account), deleting a site, and exporting form messages always require a person. Accepting low-contrast pairs (Editor › Checks) requires an Administrator or an admin token with the explicit contrast grant enabled in **Account › Agents**.
-- **Human-Gated Publishing:** Agents edit drafts and preview results; production releases go live or roll back only when you say so.
+- **OAuth 2.1 + Scoped Tokens:** Remote endpoint supports OAuth 2.1 (PKCE S256) and revocable Bearer tokens.
+- **Role Enforcement:** Content author edits texts, pages, sections, and collections; Designer also edits structure, languages, and settings; Administrator also edits the design system and integrations.
+- **Visitor Privacy by Default:** Form submissions and member records are blocked by default on every token and OAuth grant (`token_visitor_data_denied`); a person can opt in per token in **Account › Agents**.
+- **Person-Only Safeguards:** Email settings, people and tokens, deleting a site, and exporting form messages always require a person. Accepting low-contrast pairs requires an Administrator or an admin token with the explicit contrast grant enabled in **Account › Agents**.
+- **Human-Gated Publishing:** Production releases go live or roll back only when a human confirms.
 
-### How It Is Built
+See [SECURITY.md](SECURITY.md) for vulnerability reporting and [CONTRIBUTING.md](CONTRIBUTING.md) for local checks.
 
-The layout follows the Claude Code plugin specification and the Official MCP Registry (`server.json`):
+### Repository Layout & Maintenance
 
-- Plugins reference: https://code.claude.com/docs/en/plugins-reference
-- Plugin marketplaces: https://code.claude.com/docs/en/plugin-marketplaces
-- MCP & `${VAR:-default}` expansion: https://code.claude.com/docs/en/mcp
-- Skills: https://code.claude.com/docs/en/skills
-
+```text
+package.json                                 Zero-dependency @librettocms/files-mcp manifest
+server.json                                  Official MCP Registry manifest (remote Streamable HTTP)
+.claude-plugin/marketplace.json              the "libretti" marketplace, one plugin
+plugins/libretto/.claude-plugin/plugin.json  plugin manifest and userConfig
+plugins/libretto/.mcp.json                   libretto (OAuth 2.1 HTTP) and libretto-files (stdio)
+plugins/libretto/server/libretto-files.mjs   zero-dependency local upload server (Node 18+)
+plugins/libretto/server/run-node.sh          cross-platform Node 18+ launcher
+plugins/libretto/skills/*/SKILL.md           seven Claude Code skills
+plugins/libretto/reference/recipes/          hand-written multi-step recipes
+plugins/libretto/reference/operations/         GENERATED from data/agent-registry.json
+examples/                                    client configs, starter prompts, workflows, evals
+data/agent-registry.json                     exported Libretto agent registry
+scripts/check-names.mjs                      verifies op, door, resource, tool, place, and link names
+scripts/test-libretto-files.mjs              unit & integration tests for libretto-files and CLI flags
 ```
-server.json                                Official MCP Registry manifest (remote Streamable HTTP endpoint)
-.claude-plugin/marketplace.json            the "libretti" marketplace, one plugin
-plugins/libretto/.claude-plugin/plugin.json  manifest and userConfig (libretto_token, sensitive; libretto_url)
-plugins/libretto/.mcp.json                 libretto (HTTP) and libretto-files (stdio)
-plugins/libretto/server/libretto-files.mjs the local upload server, no dependencies
-plugins/libretto/server/run-node.sh        starts it with Node 18+ wherever Node is installed (sh, or node on Windows)
-plugins/libretto/skills/*/SKILL.md         the seven skills
-plugins/libretto/reference/recipes/        hand-written recipes, one per job
-plugins/libretto/reference/operations/     GENERATED from data/agent-registry.json by scripts/reference-from-registry.mjs
-data/agent-registry.json                   what core offers an agent: tools, ops, doors, person-only acts, resources
-scripts/check-names.mjs                    fails on any op, door, or resource the plugin names that the registry lacks
-```
-
-The servers read `${LIBRETTO_MCP_TOKEN:-${user_config.libretto_token}}` and `${LIBRETTO_URL:-${user_config.libretto_url}}`: the environment wins, the plugin settings are the fallback. No secret is stored in this repository.
-
-Maintenance:
 
 ```bash
-# in a Libretto checkout: npx tsx scripts/agent-registry.ts --out /tmp/agent-registry.json
-node scripts/reference-from-registry.mjs --sync /tmp/agent-registry.json   # copy the registry into data/, regenerate reference/operations
-node scripts/reference-from-registry.mjs --check                          # fails when reference/operations is stale
-node scripts/check-names.mjs                                              # fails on a name the registry lacks, or a broken link
-node scripts/test-libretto-files.mjs                                      # the launcher, path resolution, uploads against a fake Libretto
-claude plugin validate .
+node scripts/reference-from-registry.mjs --check
+node scripts/check-names.mjs
+node scripts/test-libretto-files.mjs
 ```
+
+> Historical release notes (including the archived pre-core plugin line) live in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Italiano
 
-**Libretto** ([librettocms.com/it/](https://librettocms.com/it/)) è il CMS agent-first e multi-tenant per studi di design e team web AI-native: unisce siti web strutturati, design system W3C DTCG, animazioni dichiarative e impaginati di stampa **CMYK PDF/X-4** in un unico spazio di lavoro validato.
+**Libretto** ([librettocms.com/it/](https://librettocms.com/it/)) è il CMS agent-first e multi-tenant per studi di design e team web AI-native: unisce siti web strutturati, design system W3C DTCG, animazioni CSS/WAAPI dichiarative e impaginati di stampa **CMYK PDF/X-4** in un unico spazio di lavoro validato.
 
-Questo plugin (1.x) collega Claude Code a un sito Libretto sul motore core (per i siti sul motore precedente resta la versione 0.5.x). Ogni modifica via MCP viene controllata, registrata nella Cronologia e si può annullare in un passo. Le modifiche finiscono nella bozza; il sito pubblico cambia solo quando decidi di pubblicare.
+Gli agenti si connettono via **Streamable HTTP MCP** (`https://librettocms.com/api/mcp`) con accesso **OAuth 2.1** nel browser oppure con token Bearer limitati per sito. Ogni modifica finisce nella bozza come passo annullabile della Cronologia; il sito pubblico cambia solo quando decidi di pubblicare.
 
 > **Inizia gratis per sempre:** [Crea uno spazio Studio Sandbox su librettocms.com/register](https://librettocms.com/register) — accesso immediato, 8 tool MCP, token W3C DTCG e Print Studio senza carta di credito.
 
-Chiedi all’agente il link alla **Cronologia** e il nome della modifica salvata. Se la pagina statica consente il confronto, seleziona **Confronta** sull’ultimo intervento visibile dell’agente per quella pagina. Passa da **Prima** a **Dopo** alla stessa larghezza. **Modifica la bozza attuale** apre la bozza più recente, comprese eventuali modifiche successive. Il confronto non pubblica nulla.
+### Connessione rapida (OAuth 2.1 e client MCP)
 
-### Connessione rapida (MCP remoto via OAuth 2.1)
+- **Claude Code (OAuth 2.1):** `claude mcp add --transport http libretto https://librettocms.com/api/mcp`
+- **Plugin Claude Code (`libretto@libretti`):** usa OAuth 2.1 per il server remoto `libretto` e aggiunge `libretto-files` e le sette skill (`/plugin marketplace add InnestiDigital/libretto-plugins` poi `/plugin install libretto@libretti`). Scegli uno dei due metodi, non entrambi insieme.
+- **Claude Desktop e claude.ai:** aggiungi `https://librettocms.com/api/mcp` in **Impostazioni › Connettori** e approva l'accesso OAuth 2.1 nel browser.
+- **Cursor, VS Code, Codex, Gemini CLI, Antigravity e `curl`:** trovi gli esempi verificati in [`examples/clients/`](examples/clients/) e nella sezione inglese sopra (VS Code usa `"servers"` + `"type": "http"`; Codex usa TOML `~/.codex/config.toml`; `curl` richiede `Accept: application/json, text/event-stream`).
 
-```bash
-claude mcp add --transport http libretto https://librettocms.com/api/mcp
-```
+La guida passo passo, dalla registrazione al primo prompt, è [Connettere gli agenti a Libretto](https://docs.librettocms.com/it/start/connect-agent).
 
-Su Claude Desktop e claude.ai puoi aggiungere `https://librettocms.com/api/mcp` direttamente in **Impostazioni › Connettori** e approvare l'accesso OAuth 2.1 nel browser.
+### Cosa contiene il plugin (`libretto@libretti`)
 
-### Cosa contiene il plugin
+- il server MCP remoto `libretto` (`https://librettocms.com/api/mcp`, OAuth 2.1);
+- il server locale `libretto-files` (`@librettocms/files-mcp`, Node 18+, senza dipendenze) per caricare media, font (WOFF2/WOFF/TTF/OTF) e design system (Tokens Studio, W3C DTCG, variabili di Figma); verifica il collegamento con `node plugins/libretto/server/libretto-files.mjs --doctor`;
+- sette skill: `libretto-site-brief`, `libretto-editing`, `libretto-design-system`, `libretto-visual-check`, `libretto-admin-browser`, `libretto-publish`, `libretto-report-issue`;
+- le ricette passo passo (`plugins/libretto/reference/recipes/`), il riferimento generato (`plugins/libretto/reference/operations/`) e gli esempi in [`examples/`](examples/).
 
-- il server MCP `libretto`, che si collega a `https://librettocms.com/api/mcp` con il tuo token;
-- il piccolo server locale `libretto-files`, che carica nella libreria Media le immagini, i PDF e i video che hai sul computer, i file dei font nel sito e un file del design system (Tokens Studio, DTCG, variabili di Figma) nel design system del sito (serve Node 18 o successivo);
-- sette skill che insegnano a Claude come lavorare su Libretto:
-  - `libretto-site-brief`: per un sito nuovo, chiede prima lo scopo, il pubblico, il tono, lo stile, un sito di riferimento e il logo, e poi applica lo stile scelto;
-  - `libretto-editing`: testi, stili, sezioni e preset, componenti, immagini, header e footer, menu, collezioni, traduzioni, animazioni; ogni passo si annulla da solo;
-  - `libretto-design-system`: token, temi, varianti, mixin, breakpoint e font, con il controllo del contrasto che segnala i testi poco leggibili;
-  - `libretto-visual-check`: guarda la pagina prima e dopo, con gli screenshot del server (anche con scroll, interazioni e catture temporizzate) o in Chrome, su desktop e telefono;
-  - `libretto-admin-browser`: quando una cosa spetta a una persona (le impostazioni email, un contrasto da accettare senza permesso dedicato, un file oltre i 20 MB), apre nel tuo Chrome il punto dell'admin dove farla e ti dice cosa fare; controlla anche il sito pubblico;
-  - `libretto-publish`: pubblicare, rendere live una versione salvata o tornare a una precedente, solo quando lo dici tu;
-  - `libretto-report-issue`: apre una segnalazione per il team di Libretto quando qualcosa manca o non funziona;
-- le ricette passo passo (`plugins/libretto/reference/recipes/`) e il riferimento di tutte le operazioni (`plugins/libretto/reference/operations/`).
+### Revisione bozza, Chrome, Media e Ticket
 
-### Cosa serve
+- Chiedi all'agente il link alla **Cronologia** e il nome della modifica salvata: scegli **Confronta** sull'ultimo intervento visibile per passare da **Prima** a **Dopo** alla stessa larghezza.
+- Con l'estensione Claude in Chrome puoi controllare anteprime e admin nel browser senza cedere password; senza Chrome vengono usati gli screenshot server `render_preview`.
+- I file fino a 20 MB si caricano con `libretto-files`; file oltre 20 MB o ZIP si caricano in **Admin › Media**.
+- Per problemi sul tuo sito o rifiuti inattesi usa `report_issue` (visibile in **Account › Segnalazioni**).
 
-- [Claude Code](https://code.claude.com/docs) installato.
-- Un sito Libretto sul motore core, e un account con accesso al sito come Content author, Designer o Administrator. Non hai ancora uno spazio? [Crea uno spazio studio gratuito su librettocms.com/register](https://librettocms.com/register).
-- Un token. Nell'admin apri **Account › Agenti**, dai un nome al token (per esempio `Claude Code, portatile`), scegli per cosa vale (un sito, i siti che scegli o tutti i siti del tuo spazio di lavoro, anche quelli creati dopo) e la durata (30 o 90 giorni), e copia il token: viene mostrato una volta sola.
+### Sicurezza e ruoli
 
-Il token agisce per te, sui siti che raggiunge, con il tuo ruolo su ciascuno (mai più alto di quello che hai oggi). Con un token di più siti, Claude ti chiede su quale lavorare se non l'hai detto, indica il sito a ogni chiamata e ogni risposta lo ripete.
+- **Ruoli rispettati:** Content author, Designer e Administrator agiscono sempre nei limiti del tuo ruolo.
+- **Privacy dei visitatori di base:** messaggi dei moduli e dati dei membri sono bloccati di default su ogni token e concessione OAuth (`token_visitor_data_denied`); una persona può attivarli sul singolo token in **Account › Agenti**.
+- **Operazioni riservate alle persone:** email del sito, gestione utenti/token, eliminazione siti ed esportazione messaggi richiedono sempre una persona. La pubblicazione live avviene solo su conferma esplicita.
 
-### Installazione
-
-La guida passo passo, dall'invito al primo prompt, è [Connettere Claude a Libretto](https://docs.librettocms.com/it/start/connect-claude).
-
-1. Apri Claude Code e aggiungi il marketplace:
-   ```
-   /plugin marketplace add InnestiDigital/libretto-plugins
-   ```
-2. Installa il plugin:
-   ```
-   /plugin install libretto@libretti
-   ```
-3. Claude Code chiede le due impostazioni del plugin. In **Token del sito Libretto** incolla il token: viene salvato nel portachiavi del sistema, mai in un file. Lascia **Indirizzo di Libretto** com'è (`https://librettocms.com`), a meno che tu non usi un'installazione di prova.
-   Se non te le chiede, o per cambiarle dopo: `/plugin`, scegli Libretto, poi **Configure**.
-4. Riavvia Claude Code e scrivi `/mcp`: `libretto` e `libretto-files` devono risultare connessi.
-
-Da terminale gli stessi passi sono:
-
-```bash
-claude plugin marketplace add InnestiDigital/libretto-plugins
-claude plugin install libretto@libretti
-claude plugin configure libretto@libretti --values-stdin   # incolla {"libretto_token":"<token>"} e premi Ctrl-D
-claude mcp list                                            # libretto: ✔ Connected
-```
-
-Con `--scope project` marketplace e plugin valgono solo per la cartella del progetto.
-
-### In alternativa: variabili d'ambiente
-
-`LIBRETTO_MCP_TOKEN` e `LIBRETTO_URL`, se impostate nel terminale da cui parte Claude Code, hanno la precedenza sulle impostazioni del plugin. Servono per un computer condiviso, uno script o per provare un'altra installazione senza toccare la configurazione.
-
-**macOS (zsh).** Tieni il token nel Portachiavi:
-```bash
-security add-generic-password -a "$USER" -s libretto-mcp-token -w   # incolla il token quando lo chiede
-echo 'export LIBRETTO_MCP_TOKEN="$(security find-generic-password -s libretto-mcp-token -w)"' >> ~/.zshrc
-```
-
-**Linux (bash).** `echo 'export LIBRETTO_MCP_TOKEN="<token>"' >> ~/.bashrc`
-
-**Windows (PowerShell).** `[Environment]::SetEnvironmentVariable("LIBRETTO_MCP_TOKEN", "<token>", "User")`, poi riapri PowerShell.
-
-Un'installazione di prova: `export LIBRETTO_URL="http://localhost:3000"`.
-
-### Nell'app desktop di Claude
-
-L'app desktop legge il token solo dalle impostazioni del plugin. Una variabile in `~/.zshrc` o `~/.bashrc` non arriva a un'app aperta dal Dock, dal Finder o dal menu Start: serve solo per Claude Code avviato da un terminale. Nell'app scrivi `/plugin`, scegli **libretto**, poi **Configure**, e incolla il token; oppure, in un terminale, `claude plugin configure libretto@libretti --values-stdin` con `{"libretto_token":"<token>"}`. Poi apri una nuova sessione.
-
-### Se la connessione dà 401
-
-Il token è sbagliato, scaduto, revocato o creato prima che il tuo Libretto venisse azzerato. Creane uno nuovo nell'admin, in **Account › Agenti**, sostituiscilo nelle impostazioni del plugin (`/plugin configure libretto@libretti`, o `/plugin` › **libretto** › **Configure** nell'app desktop) e apri una nuova sessione. Se usi `LIBRETTO_MCP_TOKEN` in un terminale, sostituiscilo lì: vale di più.
-
-### Se `libretto-files` non si collega
-
-`libretto` funziona ma `libretto-files` risulta non collegato (nell'app desktop: "connessione fallita"), e Claude non riesce a caricare immagini o font: il plugin non trova Node.js. Un'app aperta dal Dock o dal Finder non vede il `PATH` del terminale. Il plugin cerca Node anche dove lo mettono di solito Homebrew, l'installer di nodejs.org, nvm, Volta, fnm, mise e asdf; se non lo trova:
-
-- installa la versione **LTS** da [nodejs.org](https://nodejs.org) (va in `/usr/local/bin`, dove il plugin la trova sempre), poi riavvia l'app;
-- oppure, se avvii Claude Code da un terminale, imposta `LIBRETTO_NODE` con il percorso di un Node 18 o successivo (`export LIBRETTO_NODE="$(command -v node)"`).
-
-**Windows.** Il plugin avvia `libretto-files` con `sh`, che c'è se hai installato Git for Windows con i suoi strumenti Unix nel `PATH`. Altrimenti imposta una volta la variabile utente `LIBRETTO_NODE` a `node` (`[Environment]::SetEnvironmentVariable("LIBRETTO_NODE", "node", "User")`) e riapri l'app.
-
-### Un primo prompt
-
-```
-Usa Libretto: nella pagina Servizi cambia il titolo della sezione "Restauro" in "Restauro conservativo".
-Fai prima un dry run, mostrami cosa cambia e applica solo se è tutto a posto. Non pubblicare.
-```
-
-Claude legge la pagina, prepara la modifica, la prova, la applica e la guarda; la modifica è un passo della Cronologia, che Claude può annullare finché è l'ultimo. Pubblica quando vuoi (anche chiedendolo a Claude: "pubblica").
-
-### Vedere il risultato in Chrome
-
-Con l'estensione Claude in Chrome collegata, Claude apre l'anteprima della bozza e l'editor dell'admin nel tuo Chrome, fa gli screenshot prima e dopo (desktop e telefono) e ti dice cosa non corrisponde. Prima entra nell'admin in quel Chrome: Claude non scrive mai password e non accetta finestre di conferma del browser. Guarda senza toccare niente; quando una cosa spetta a te, apre il punto dell'admin dove farla e ti dice cosa fare, ma il pulsante lo premi tu. Senza Chrome usa gli screenshot del server.
-
-### Immagini
-
-Indica a Claude il file sul tuo computer ("metti la foto ~/Immagini/foto.jpg nella sezione Restauro"): il server `libretto-files` la carica nella libreria Media (immagini, SVG, PDF e video fino a 20 MB l'uno), poi Claude la usa e scrive il testo alternativo. Anche una cartella intera ("carica le foto di ~/Immagini/cantiere"): Claude le carica a gruppi di 50, salta quelle già nella libreria e ti dice quali non sono passate. Un file più grande di 20 MB o uno ZIP lo carichi tu, in **Media**; poi dici a Claude il nome del file. Lo stesso per i font: Claude carica un file WOFF2, WOFF, TTF o OTF di cui hai la licenza, e importa una famiglia da Google Fonts.
-
-### Segnalazioni
-
-Quando Libretto non sa fare qualcosa, rifiuta una modifica che sembra corretta o sbaglia, Claude apre una segnalazione per il team di Libretto (la vedi in **Account › Segnalazioni**, con le loro risposte) e te ne dà il numero.
-
-### Revocare il token
-
-Nell'admin, **Account › Agenti**: nel menu «…» del token scegli **Revoca**. Smette di funzionare subito. Poi disinstalla il plugin con `/plugin uninstall libretto@libretti` (toglie anche il token salvato) e, se l'avevi impostata, togli `LIBRETTO_MCP_TOKEN` dal profilo della shell. Il token smette di funzionare anche quando scade, quando perdi l'accesso al sito o quando il tuo ruolo cambia in uno senza accesso agli agenti.
-
-### Limiti
-
-- Questo plugin è per Claude Code (include il server locale `libretto-files`). Su Claude Desktop e claude.ai puoi collegare Libretto direttamente come connettore MCP remoto con login OAuth 2.1 puntando a `https://librettocms.com/api/mcp` e approvando l'accesso nel browser.
-- Claude fa quello che il tuo ruolo permette sul sito: un Content author cambia testi, pagine, sezioni e collezioni; un Designer anche la struttura, le lingue e le impostazioni; un Administrator anche il design system e le integrazioni. Un rifiuto dice chi può farlo.
-- I messaggi dei moduli e i dettagli dei membri sono bloccati di base su ogni token e connessione OAuth (`token_visitor_data_denied`): una persona può attivarli sul singolo token in **Account › Agenti**.
-- Alcune cose le fa solo una persona, qualunque sia il ruolo: le impostazioni email del sito (Impostazioni › Email), le persone e i token (Account), eliminare un sito, esportare i messaggi dei moduli. Accettare un contrasto poco leggibile (Editor › Controlli) spetta a un amministratore, oppure a un token da amministratore con il permesso contrasto abilitato in **Account › Agenti**. Claude ti dà il link.
-- Claude pubblica o torna indietro solo quando lo dici tu.
+Per le note di versione storiche (inclusa la linea archiviata per il motore precedente) vedi [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

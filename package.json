@@ -1,0 +1,39 @@
+{
+  "name": "@librettocms/files-mcp",
+  "version": "1.2.2",
+  "description": "Zero-dependency local stdio MCP server for uploading media, fonts, and W3C DTCG design-system files to Libretto CMS.",
+  "bin": {
+    "libretto-files": "./plugins/libretto/server/libretto-files.mjs"
+  },
+  "files": [
+    "plugins/libretto/server/libretto-files.mjs",
+    "plugins/libretto/server/run-node.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/InnestiDigital/libretto-plugins.git"
+  },
+  "homepage": "https://librettocms.com",
+  "bugs": {
+    "url": "https://github.com/InnestiDigital/libretto-plugins/issues"
+  },
+  "keywords": [
+    "libretto",
+    "cms",
+    "mcp",
+    "model-context-protocol",
+    "stdio",
+    "dtcg",
+    "upload"
+  ],
+  "scripts": {
+    "test": "node scripts/test-libretto-files.mjs",
+    "check": "node scripts/reference-from-registry.mjs --check && node scripts/check-names.mjs && node scripts/test-libretto-files.mjs"
+  }
+}

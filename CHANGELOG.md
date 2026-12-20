@@ -167,3 +167,7 @@ Everything new since 0.4.7.
 - Comparisons against a live reference page and one of its sections, without taking screenshots by hand.
 - A busy screenshot queue is waited out instead of failing: Claude waits for its turn (a call may take a few minutes) and tries again once when the server asks it to.
 - Before a publish, Claude names the pages that stay offline because a page above them is still a draft, and the menu links that lead to them.
+
+---
+
+*Legacy engine note: sites on the pre-core Libretto engine stay on the archived `0.5.x` plugin line (`0.5.0`–`0.5.9` above). Never install `0.5.x` and `1.x` side by side for the same site.*

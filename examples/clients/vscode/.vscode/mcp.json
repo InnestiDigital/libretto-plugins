@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "libretto": {
+      "type": "http",
+      "url": "https://librettocms.com/api/mcp"
+    }
+  }
+}

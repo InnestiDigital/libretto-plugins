@@ -65,6 +65,45 @@ async function check(what, body) {
 const skip = (what, why) => console.log(`skip  ${what}: ${why}`)
 
 try {
+  await check('--version prints 1.2.2 and exits 0', () => {
+    const run = spawnSync(process.execPath, [server, '--version'], { encoding: 'utf8', timeout: 10_000 })
+    assert.equal(run.status, 0, run.stderr)
+    assert.equal(run.stdout.trim(), '1.2.2')
+  })
+  await check('--help prints CLI usage and exits 0', () => {
+    const run = spawnSync(process.execPath, [server, '--help'], { encoding: 'utf8', timeout: 10_000 })
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(run.stdout, /--doctor/)
+    assert.match(run.stdout, /LIBRETTO_URL/)
+    assert.match(run.stdout, /LIBRETTO_MCP_TOKEN/)
+  })
+  await check('unknown CLI option exits 2', () => {
+    const run = spawnSync(process.execPath, [server, '--nope'], { encoding: 'utf8', timeout: 10_000 })
+    assert.equal(run.status, 2)
+    assert.match(run.stderr, /--help/)
+  })
+  await check('initialize reports version 1.2.2 and tools/list sets title and annotations.title on every tool', async () => {
+    const tmp = makeDir('init')
+    const checkClient = start(process.execPath, [server], { cwd: tmp, env: { ...process.env, LIBRETTO_URL: 'http://127.0.0.1:9', LIBRETTO_MCP_TOKEN: '' } })
+    const init = await checkClient.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
+    assert.equal(init.result.serverInfo.version, '1.2.2')
+    const list = await checkClient.request('tools/list', {})
+    assert.equal(list.result.tools.length, 4)
+    for (const tool of list.result.tools) {
+      assert.ok(typeof tool.title === 'string' && tool.title.length > 0, `${tool.name} missing title`)
+      assert.equal(tool.annotations?.title, tool.title, `${tool.name} missing matching annotations.title`)
+    }
+    checkClient.stop()
+  })
+  await check('missing token message is client-agnostic', async () => {
+    const tmp = makeDir('no-token')
+    writeFileSync(join(tmp, 'sample.jpg'), 'x')
+    const noTok = start(process.execPath, [server], { cwd: tmp, env: { ...process.env, LIBRETTO_URL: 'http://127.0.0.1:9', LIBRETTO_MCP_TOKEN: '' } })
+    const answer = await noTok.call('upload_media_file', { path: join(tmp, 'sample.jpg') })
+    assert.match(answer.error, /LIBRETTO_MCP_TOKEN.*your MCP client config.*\/plugin configure libretto@libretti/)
+    noTok.stop()
+  })
+
   // --- Starting the server ------------------------------------------------------------
   const appHome = makeDir('app-home')
   const nodeOnGuiPath = GUI_PATH.split(':').some(dir => existsSync(join(dir, 'node')))
@@ -201,11 +240,35 @@ try {
   const remote = start(process.execPath, [server], { cwd: work, env: { ...process.env, LIBRETTO_URL: url, LIBRETTO_MCP_TOKEN: 'test' } })
   const lastDoor = () => fake.doors.at(-1)
 
-  await check('a file sends through media.uploadFile as base64 in data, alone in its batch, with no base revisions', async () => {
+  await check('a file sends through media.uploadFile as base64 in data, alone in its batch, with no base revisions, without stray structuredContent', async () => {
     fake.doors = []
-    const answer = await remote.call('upload_media_file', { path: join(photos, 'a.jpg'), alt: 'A', folderId: 'folder-1' })
+    const raw = await remote.request('tools/call', { name: 'upload_media_file', arguments: { path: join(photos, 'a.jpg'), alt: 'A', folderId: 'folder-1' } })
+    assert.equal('structuredContent' in raw.result, false)
+    const answer = JSON.parse(raw.result.content[0].text)
     assert.equal(answer.answer.id, 'm-a.jpg')
     assert.deepEqual(lastDoor(), { name: 'media.uploadFile', input: { filename: 'a.jpg', contentType: 'image/jpeg', data: Buffer.from('a').toString('base64'), folderId: 'folder-1', alt: 'A' }, dryRun: false })
+  })
+  await check('--doctor fails cleanly when LIBRETTO_MCP_TOKEN is missing and passes against a fake core Libretto without leaking the token', async () => {
+    const runDoctor = env => new Promise((resolveRun) => {
+      const child = spawn(process.execPath, [server, '--doctor'], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
+      let stdout = ''
+      let stderr = ''
+      child.stdout.on('data', chunk => { stdout += chunk })
+      child.stderr.on('data', chunk => { stderr += chunk })
+      child.on('close', code => resolveRun({ status: code, stdout, stderr }))
+    })
+    const missing = await runDoctor({ LIBRETTO_URL: url, LIBRETTO_MCP_TOKEN: '' })
+    assert.equal(missing.status, 1)
+    assert.match(missing.stdout, /PASS  Node\.js/)
+    assert.match(missing.stdout, /FAIL  LIBRETTO_MCP_TOKEN/)
+
+    const secret = 'tok_super_secret_doctor_value'
+    const ok = await runDoctor({ LIBRETTO_URL: url, LIBRETTO_MCP_TOKEN: secret })
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr)
+    assert.match(ok.stdout, /PASS  initialize/)
+    assert.match(ok.stdout, /PASS  site_context.*engine: core/)
+    assert.equal(ok.stdout.includes(secret), false)
+    assert.equal(ok.stderr.includes(secret), false)
   })
   await check('a file over 20 MB or a ZIP is refused before anything is sent, naming Admin › Media', async () => {
     fake.doors = []

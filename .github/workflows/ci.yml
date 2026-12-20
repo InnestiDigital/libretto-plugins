@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify generated operations reference is up to date
+        run: node scripts/reference-from-registry.mjs --check
+
+      - name: Verify op, door, resource, tool, place, and link names
+        run: node scripts/check-names.mjs
+
+      - name: Run libretto-files server tests
+        run: node scripts/test-libretto-files.mjs
+
+      - name: Verify libretto-files CLI flags
+        run: |
+          node plugins/libretto/server/libretto-files.mjs --version
+          node plugins/libretto/server/libretto-files.mjs --help
+
+      - name: Verify manifest versions match
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+            const server = JSON.parse(fs.readFileSync('server.json', 'utf8')).version;
+            const plugin = JSON.parse(fs.readFileSync('plugins/libretto/.claude-plugin/plugin.json', 'utf8')).version;
+            if (pkg !== server || pkg !== plugin) {
+              console.error('Version mismatch:', { pkg, server, plugin });
+              process.exit(1);
+            }
+            console.log('Versions aligned:', pkg);
+          "
+
+      - name: Validate JSON and TOML files
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+          import tomllib
+
+          json_files = [
+              pathlib.Path('package.json'),
+              pathlib.Path('server.json'),
+              pathlib.Path('glama.json'),
+              pathlib.Path('.claude-plugin/marketplace.json'),
+              pathlib.Path('plugins/libretto/.mcp.json'),
+              pathlib.Path('plugins/libretto/.claude-plugin/plugin.json'),
+              *sorted(pathlib.Path('examples').rglob('*.json')),
+              *sorted(pathlib.Path('examples').rglob('*.code-snippets')),
+          ]
+          toml_files = sorted(pathlib.Path('examples').rglob('*.toml'))
+
+          errors = []
+          for path in json_files:
+              try:
+                  json.loads(path.read_text(encoding='utf-8'))
+              except Exception as exc:
+                  errors.append(f'{path}: {exc}')
+
+          for path in toml_files:
+              try:
+                  with path.open('rb') as handle:
+                      tomllib.load(handle)
+              except Exception as exc:
+                  errors.append(f'{path}: {exc}')
+
+          if errors:
+              print('\n'.join(errors), file=sys.stderr)
+              sys.exit(1)
+
+          print(f'Validated {len(json_files)} JSON files and {len(toml_files)} TOML files')
+          PY

@@ -2,7 +2,7 @@
   "name": "libretto",
   "displayName": "Libretto",
   "version": "1.2.2",
-  "description": "Edit a Libretto site on the core engine from Claude Code: the Libretto MCP server, a file uploader and skills for editing pages, the design system, visual checks, publishing and reporting issues. For sites on the old engine, use 0.5.x.",
+  "description": "Edit a Libretto site from Claude Code: the remote OAuth 2.1 Libretto MCP server, a local file uploader, and skills for editing pages, the design system, visual checks, publishing, and reporting issues.",
   "author": {
     "name": "Innesti Digital"
   },
@@ -19,7 +19,7 @@
     "libretto_token": {
       "type": "string",
       "title": "Token del sito Libretto / Libretto site token",
-      "description": "Il token creato nell'admin di Libretto, in Account › Agenti. Resta nel portachiavi del sistema, mai in un file; LIBRETTO_MCP_TOKEN, se impostata, vale di più. / The token made in the Libretto admin, in Account › Agents. Kept in the system keychain, never in a file; LIBRETTO_MCP_TOKEN, when set, wins.",
+      "description": "Opzionale per il server remoto libretto (usa OAuth 2.1 nel browser); richiesto per gli upload locali libretto-files e per sessioni CI/CLI. Crealo in Account › Agenti; resta nel portachiavi del sistema, mai in un file. LIBRETTO_MCP_TOKEN, se impostata, vale di più. / Optional for the remote libretto server (uses browser OAuth 2.1); required for local libretto-files uploads and CI/CLI sessions. Create one in Account › Agents; kept in the system keychain, never in a file. LIBRETTO_MCP_TOKEN, when set, wins.",
       "sensitive": true
     },
     "libretto_url": {

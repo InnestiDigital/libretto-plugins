@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a bug in the Libretto plugin, libretto-files server, docs, or client examples.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For tenant-specific CMS bugs, private site data, or unexpected MCP refusals on your workspace, use the `report_issue` MCP tool instead so your ticket stays private in **Account › Reports**.
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client
+      options:
+        - Claude Code (OAuth 2.1)
+        - Claude Code (plugin libretto@libretti)
+        - Claude Desktop / claude.ai
+        - Cursor
+        - VS Code
+        - Codex
+        - Gemini CLI
+        - Antigravity
+        - libretto-files CLI / npx
+        - curl / Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin / package version & Node.js version
+      placeholder: "e.g. 1.2.2, Node 22.13.0, macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Never paste tokens, API keys, or private site URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Optional `libretto-files --doctor` output
+      render: text
