@@ -1,6 +1,8 @@
 # Libretto — Agent-First CMS MCP Server & Claude Code Plugin
 
 [![Libretto MCP server](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins/badges/score.svg)](https://glama.ai/mcp/servers/InnestiDigital/libretto-plugins)
+[![Libretto MCP connector](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.InnestiDigital/libretto)
+[![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Libretto%20CMS&connectorUrl=https%3A%2F%2Flibrettocms.com%2Fapi%2Fmcp)
 [![CI](https://github.com/InnestiDigital/libretto-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/InnestiDigital/libretto-plugins/actions/workflows/ci.yml)
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=libretto&config=eyJ1cmwiOiJodHRwczovL2xpYnJldHRvY21zLmNvbS9hcGkvbWNwIn0=)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Libretto_MCP-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=libretto&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Flibrettocms.com%2Fapi%2Fmcp%22%7D)
@@ -359,6 +361,10 @@ La guida passo passo, dalla registrazione al primo prompt, è [Connettere gli ag
 - **Operazioni riservate alle persone:** email del sito, gestione utenti/token, eliminazione siti ed esportazione messaggi richiedono sempre una persona. La pubblicazione live avviene solo su conferma esplicita.
 
 Per le note di versione storiche (inclusa la linea archiviata per il motore precedente) vedi [CHANGELOG.md](CHANGELOG.md).
+
+## Companion Open-Source Tools
+
+More zero-dependency and offline utilities under [github.com/InnestiDigital](https://github.com/InnestiDigital): [libretto-agent-skills](https://github.com/InnestiDigital/libretto-agent-skills) (7 portable skills), [create-libretto](https://github.com/InnestiDigital/create-libretto) (offline MCP config helper), [libretto-client](https://github.com/InnestiDigital/libretto-client) (read-only delivery API SDK), [libretto-migrations](https://github.com/InnestiDigital/libretto-migrations) (WordPress/Webflow/Sanity draft planner), [libretto-sanity-savings-audit](https://github.com/InnestiDigital/libretto-sanity-savings-audit), and [pdfx4-check](https://github.com/InnestiDigital/pdfx4-check) (14-rule PDF/X-4 checker).
 
 ## License
 
