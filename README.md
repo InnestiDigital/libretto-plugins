@@ -86,7 +86,7 @@ VS Code uses top-level `"servers"` and requires `"type": "http"`. Copy [examples
 
 #### 4. Claude Desktop & claude.ai
 
-Open [Libretto CMS in the Claude directory](https://claude.ai/directory/libretto-cms) and choose **Add and Connect**. Sign in to Libretto and select only the sites you want Claude to access before approving the connection.
+Open [Libretto CMS in the Claude directory](https://claude.ai/directory/libretto-cms). Click **Add**, then **Connect**. Sign in to Libretto, choose the site you want Claude to access and approve the connection for that site only.
 
 For manual setup, open **Settings › Connectors**, add `https://librettocms.com/api/mcp` as a custom connector and complete OAuth 2.1 sign-in in your browser.
 
@@ -337,7 +337,7 @@ Gli agenti si connettono via **Streamable HTTP MCP** (`https://librettocms.com/a
 
 - **Claude Code (OAuth 2.1):** `claude mcp add --transport http libretto https://librettocms.com/api/mcp`
 - **Plugin Claude Code (`libretto@libretti`):** usa OAuth 2.1 per il server remoto `libretto` e aggiunge `libretto-files` e le sette skill (`/plugin marketplace add InnestiDigital/libretto-plugins` poi `/plugin install libretto@libretti`). Scegli uno dei due metodi, non entrambi insieme.
-- **Claude Desktop e claude.ai** — Apri [Libretto CMS nella directory di Claude](https://claude.ai/directory/libretto-cms) e scegli **Add and Connect**. Accedi a Libretto e seleziona solo i siti a cui vuoi dare accesso prima di confermare. Per la configurazione manuale, aggiungi `https://librettocms.com/api/mcp` in **Impostazioni › Connettori** e completa l'accesso OAuth 2.1 nel browser.
+- **Claude Desktop e claude.ai** — Apri [Libretto CMS nella directory di Claude](https://claude.ai/directory/libretto-cms). Fai clic su **Add**, poi su **Connect**. Accedi a Libretto, scegli il sito e autorizza Claude ad accedere solo a quel sito. Per la configurazione manuale, aggiungi `https://librettocms.com/api/mcp` in **Impostazioni › Connettori** e completa l'accesso OAuth 2.1 nel browser.
 - **Cursor, VS Code, Codex, Gemini CLI, Antigravity e `curl`:** trovi gli esempi verificati in [`examples/clients/`](examples/clients/) e nella sezione inglese sopra (VS Code usa `"servers"` + `"type": "http"`; Codex usa TOML `~/.codex/config.toml`; `curl` richiede `Accept: application/json, text/event-stream`).
 
 La guida passo passo, dalla registrazione al primo prompt, è [Connettere gli agenti a Libretto](https://docs.librettocms.com/it/start/connect-agent).
