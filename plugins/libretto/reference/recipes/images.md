@@ -32,7 +32,7 @@ Say what the picture shows for someone who cannot see it, in the page's language
 
 ## Replace a file that is in use
 
-`upload_media_file` with `"replaces": "<mediaId>"`: the new file becomes that entry's file, of the same kind (a picture for a picture); its words and folder stay, and every page, component and item that shows it follows. Never remove a file that is in use: `media.remove` is refused (`media.inUse`, naming the places), and `media-uses/<mediaId>` lists them.
+`upload_media_file` with `"replaces": "<mediaId>"` and `"baseRevisions"` (the `log:` entry of `site_context.baseRevisions` as you read it: a file someone put there since is refused as `stale_revision`, not replaced): the new file becomes that entry's file, of the same kind (a picture for a picture); its words and folder stay, and every page, component and item that shows it follows. Never remove a file that is in use: `media.remove` is refused (`media.inUse`, naming the places), and `media-uses/<mediaId>` lists them.
 
 ## Tidy the library
 

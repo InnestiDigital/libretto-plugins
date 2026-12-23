@@ -1,6 +1,6 @@
 {
   "name": "@librettocms/files-mcp",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Zero-dependency local stdio MCP server for uploading media, fonts, and W3C DTCG design-system files to Libretto CMS.",
   "bin": {
     "libretto-files": "./plugins/libretto/server/libretto-files.mjs"
