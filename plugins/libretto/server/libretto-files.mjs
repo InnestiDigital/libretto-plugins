@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const SERVER = { name: 'libretto-files', version: '1.2.3' }
+const SERVER = { name: 'libretto-files', version: '1.2.4' }
 const MIN_NODE_MAJOR = 18
 const INSTRUCTIONS = 'Local stdio file uploader for a core Libretto CMS site. Use upload_media_file or upload_media_files to send local images, SVGs, PDFs, or videos (up to 20 MB each) into Media without placing file bytes in context, upload_font_file for WOFF2/WOFF/TTF/OTF font faces, and import_design_file for Tokens Studio, W3C DTCG, or Figma variables files (.zip or .json). Requires LIBRETTO_MCP_TOKEN (and optionally LIBRETTO_URL, defaulting to https://librettocms.com); pass siteId when the token reaches multiple sites, and use dryRun: true to validate before writing.'
 const MiB = 1024 * 1024
@@ -229,7 +229,9 @@ async function coreSite(remote) {
   if (context?.engine !== 'core') {
     throw new LibrettoError('This site runs on Libretto\'s old engine. This plugin (1.x) works with core sites only: the Libretto plugin 0.5 serves the old engine.')
   }
-  const resources = Array.isArray(context.resources) ? context.resources.map(each => (typeof each === 'string' ? each : each?.uri)).filter(Boolean) : []
+  // `resources` lists paths under `resourceBase`; an older Libretto listed full URIs.
+  const listed = Array.isArray(context.resources) ? context.resources.map(each => (typeof each === 'string' ? each : each?.uri)).filter(Boolean) : []
+  const resources = listed.map(each => (each.includes('://') ? each : `${context.resourceBase}${each}`))
   const uriOf = path => resources.find(uri => uri.endsWith(`/${path}`))
   return { context, mediaUri: uriOf('media'), spaceUri: uriOf('media-space') }
 }
@@ -413,6 +415,7 @@ async function uploadMediaFiles({ paths = [], directory, pattern, recursive = fa
 
   const remote = await remoteSession(siteId)
   const { mediaUri, spaceUri } = await coreSite(remote)
+  const unlisted = skipExisting && !mediaUri
   const library = skipExisting && mediaUri ? await libraryIndex(remote, mediaUri) : new Map()
   const skipped = {}
   const toUpload = []
@@ -447,6 +450,7 @@ async function uploadMediaFiles({ paths = [], directory, pattern, recursive = fa
     skipped,
     refused,
     ...(library === null ? { note: `The library is longer than ${MAX_LIBRARY_PAGES} reads: only its first files were checked for duplicates.` } : {}),
+    ...(unlisted ? { note: 'Libretto did not say where the library is read: no file was checked for duplicates.' } : {}),
   }
 }
 

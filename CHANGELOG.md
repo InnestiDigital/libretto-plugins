@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.4] - 2026-12-23
+
+- `upload_media_files` skips the files already in Media again, and again refuses a folder larger than the space left. Libretto lists its resources as paths under `resourceBase`; the uploader looked for full addresses, found none and uploaded everything twice. It reads both forms.
+- When it cannot check for duplicates, the answer says so in a `note`.
+
 ## [1.2.3] - 2026-12-23
 
 - `upload_media_file` (with `replaces`) and `import_design_file` take `baseRevisions`, what the agent read, and send them unchanged with the dry run and the write, so Libretto refuses to replace an edit made since (`stale_revision`). They were always sent empty, which Libretto accepts without a check.

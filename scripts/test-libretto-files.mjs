@@ -65,10 +65,10 @@ async function check(what, body) {
 const skip = (what, why) => console.log(`skip  ${what}: ${why}`)
 
 try {
-  await check('--version prints 1.2.3 and exits 0', () => {
+  await check('--version prints 1.2.4 and exits 0', () => {
     const run = spawnSync(process.execPath, [server, '--version'], { encoding: 'utf8', timeout: 10_000 })
     assert.equal(run.status, 0, run.stderr)
-    assert.equal(run.stdout.trim(), '1.2.3')
+    assert.equal(run.stdout.trim(), '1.2.4')
   })
   await check('--help prints CLI usage and exits 0', () => {
     const run = spawnSync(process.execPath, [server, '--help'], { encoding: 'utf8', timeout: 10_000 })
@@ -82,11 +82,11 @@ try {
     assert.equal(run.status, 2)
     assert.match(run.stderr, /--help/)
   })
-  await check('initialize reports version 1.2.3 and tools/list sets title and annotations.title on every tool', async () => {
+  await check('initialize reports version 1.2.4 and tools/list sets title and annotations.title on every tool', async () => {
     const tmp = makeDir('init')
     const checkClient = start(process.execPath, [server], { cwd: tmp, env: { ...process.env, LIBRETTO_URL: 'http://127.0.0.1:9', LIBRETTO_MCP_TOKEN: '' } })
     const init = await checkClient.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
-    assert.equal(init.result.serverInfo.version, '1.2.3')
+    assert.equal(init.result.serverInfo.version, '1.2.4')
     const list = await checkClient.request('tools/list', {})
     assert.equal(list.result.tools.length, 4)
     for (const tool of list.result.tools) {
@@ -197,7 +197,7 @@ try {
   const SPACE = `${SITE}/media-space`
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
   const READ_KEY = `log:${'a'.repeat(64)}`
-  const fake = { engine: 'core', severalSites: false, usedBytes: 0, quotaBytes: 1e9, stored: [], calls: [], doors: [], expectedBase: {}, personAt: 0 }
+  const fake = { engine: 'core', severalSites: false, usedBytes: 0, quotaBytes: 1e9, stored: [], calls: [], doors: [], expectedBase: {}, personAt: 0, listing: { resources: [`${SITE}/pages`, MEDIA, SPACE] } }
   /** What the fake's media read answers: the library in two pages, the second named by `bounded`. */
   const mediaRead = uri => (uri === MEDIA
     ? { items: [{ id: 'm-other', name: 'altro.jpg', size: 5 }], folders: [], bounded: [{ list: 'items', total: 2, offset: 0, shown: 1, next: MEDIA_PAGE_2 }] }
@@ -217,7 +217,7 @@ try {
     fake.calls.push({ name, siteId: args.siteId })
     if (name === 'site_context') {
       if (fake.severalSites && args.siteId === undefined) return text({ sites: [{ id: 's1', name: 'Studio' }, { id: 's2', name: 'Shop' }], next: 'site_context with siteId' })
-      return text({ engine: fake.engine, baseRevisions: { 'media/m-existing': 4, [READ_KEY]: 99 }, resources: [`${SITE}/pages`, MEDIA, SPACE] })
+      return text({ engine: fake.engine, baseRevisions: { 'media/m-existing': 4, [READ_KEY]: 99 }, ...fake.listing })
     }
     if (name === 'read_resources') {
       const resources = Object.fromEntries(args.uris.map(uri => [uri, uri === SPACE ? { usedBytes: fake.usedBytes, quotaBytes: fake.quotaBytes } : mediaRead(uri)]))
@@ -414,6 +414,21 @@ try {
     fake.usedBytes = 0
     assert.match(error, /free space in Admin › Media first/)
     assert.deepEqual(fake.doors, [])
+  })
+  await check('resources listed as paths under resourceBase, as Libretto answers today, still skip known files and keep to the space left', async () => {
+    const full = fake.listing
+    fake.listing = { resourceBase: `${SITE}/`, resources: ['pages', 'media', 'media-space'] }
+    const answer = await remote.call('upload_media_files', { directory: photos, dryRun: true })
+    assert.deepEqual(answer.skipped, { 'gia.jpg': 'm-existing' })
+    assert.equal('note' in answer, false)
+    fake.usedBytes = fake.quotaBytes - 1
+    const { error } = await remote.call('upload_media_files', { paths: [join(photos, 'a.jpg'), join(photos, 'b.png')] })
+    fake.usedBytes = 0
+    assert.match(error, /upload fewer, or free space/)
+    fake.listing = {}
+    const unlisted = await remote.call('upload_media_files', { directory: photos, dryRun: true })
+    fake.listing = full
+    assert.match(unlisted.note, /no file was checked for duplicates/)
   })
   await check('a siteId reaches site_context and the batches, never read_resources (its URIs name the site)', async () => {
     fake.calls = []
