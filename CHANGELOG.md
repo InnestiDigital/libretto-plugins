@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.3] - 2026-12-23
+
+- `upload_media_file` (with `replaces`) and `import_design_file` take `baseRevisions`, what the agent read, and send them unchanged with the dry run and the write, so Libretto refuses to replace an edit made since (`stale_revision`). They were always sent empty, which Libretto accepts without a check.
+- A replacement without them still goes through, as before, and its answer now carries a `warning`.
+
 ## [1.2.2] - 2026-12-17
 
 - Updated the operation reference from CMS `c7077053c`, including `settings.setParentChrome` and `settings.setBlockReveal`.

@@ -65,10 +65,10 @@ async function check(what, body) {
 const skip = (what, why) => console.log(`skip  ${what}: ${why}`)
 
 try {
-  await check('--version prints 1.2.2 and exits 0', () => {
+  await check('--version prints 1.2.3 and exits 0', () => {
     const run = spawnSync(process.execPath, [server, '--version'], { encoding: 'utf8', timeout: 10_000 })
     assert.equal(run.status, 0, run.stderr)
-    assert.equal(run.stdout.trim(), '1.2.2')
+    assert.equal(run.stdout.trim(), '1.2.3')
   })
   await check('--help prints CLI usage and exits 0', () => {
     const run = spawnSync(process.execPath, [server, '--help'], { encoding: 'utf8', timeout: 10_000 })
@@ -82,11 +82,11 @@ try {
     assert.equal(run.status, 2)
     assert.match(run.stderr, /--help/)
   })
-  await check('initialize reports version 1.2.2 and tools/list sets title and annotations.title on every tool', async () => {
+  await check('initialize reports version 1.2.3 and tools/list sets title and annotations.title on every tool', async () => {
     const tmp = makeDir('init')
     const checkClient = start(process.execPath, [server], { cwd: tmp, env: { ...process.env, LIBRETTO_URL: 'http://127.0.0.1:9', LIBRETTO_MCP_TOKEN: '' } })
     const init = await checkClient.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
-    assert.equal(init.result.serverInfo.version, '1.2.2')
+    assert.equal(init.result.serverInfo.version, '1.2.3')
     const list = await checkClient.request('tools/list', {})
     assert.equal(list.result.tools.length, 4)
     for (const tool of list.result.tools) {
@@ -196,7 +196,8 @@ try {
   const MEDIA_PAGE_2 = `${SITE}/media?list=items&offset=1`
   const SPACE = `${SITE}/media-space`
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-  const fake = { engine: 'core', severalSites: false, usedBytes: 0, quotaBytes: 1e9, stored: [], calls: [], doors: [] }
+  const READ_KEY = `log:${'a'.repeat(64)}`
+  const fake = { engine: 'core', severalSites: false, usedBytes: 0, quotaBytes: 1e9, stored: [], calls: [], doors: [], expectedBase: {}, personAt: 0 }
   /** What the fake's media read answers: the library in two pages, the second named by `bounded`. */
   const mediaRead = uri => (uri === MEDIA
     ? { items: [{ id: 'm-other', name: 'altro.jpg', size: 5 }], folders: [], bounded: [{ list: 'items', total: 2, offset: 0, shown: 1, next: MEDIA_PAGE_2 }] }
@@ -216,7 +217,7 @@ try {
     fake.calls.push({ name, siteId: args.siteId })
     if (name === 'site_context') {
       if (fake.severalSites && args.siteId === undefined) return text({ sites: [{ id: 's1', name: 'Studio' }, { id: 's2', name: 'Shop' }], next: 'site_context with siteId' })
-      return text({ engine: fake.engine, baseRevisions: { 'media/m-existing': 4 }, resources: [`${SITE}/pages`, MEDIA, SPACE] })
+      return text({ engine: fake.engine, baseRevisions: { 'media/m-existing': 4, [READ_KEY]: 99 }, resources: [`${SITE}/pages`, MEDIA, SPACE] })
     }
     if (name === 'read_resources') {
       const resources = Object.fromEntries(args.uris.map(uri => [uri, uri === SPACE ? { usedBytes: fake.usedBytes, quotaBytes: fake.quotaBytes } : mediaRead(uri)]))
@@ -224,12 +225,16 @@ try {
     }
     assert.ok(name === 'apply_ops' || name === 'dry_run_ops', `unexpected tool ${name}`)
     assert.match(args.requestId, UUID)
-    assert.deepEqual(args.baseRevisions, {})
+    assert.deepEqual(args.baseRevisions, fake.expectedBase)
     assert.equal(args.operations.length, 1)
     const [door] = args.operations
     const dryRun = name === 'dry_run_ops'
     fake.doors.push({ ...door, dryRun })
     if (door.input.filename === 'rifiuta.jpg') return text({ code: 'media_kind', message: 'refused for the test', status: 422 }, true)
+    // A person changed what the door replaces at revision `personAt`: a read from before it is stale, none at all is not judged.
+    const readAt = args.baseRevisions[READ_KEY]
+    if ((door.input.replaces || door.name === 'design.import') && readAt < fake.personAt) return text({ code: 'stale_revision', message: 'moved since', paths: ['media/m-existing'], status: 409 }, true)
+    if (door.name === 'design.import') return text({ ok: true, engine: 'core', dryRun, changes: 1, plan: { changed: 1 } })
     if (dryRun) return text({ ok: true, engine: 'core', dryRun: true, stored: false, checked: { contentType: door.input.contentType } })
     const id = door.name === 'font.uploadFace' ? `f-${door.input.fileName}` : `m-${door.input.filename}`
     fake.stored.push(door.input.filename ?? door.input.fileName)
@@ -291,6 +296,59 @@ try {
     assert.equal(lastDoor().input.replaces, 'm-existing')
     const { error } = await remote.call('upload_media_file', { path: join(photos, 'b.png'), replaces: 'm-existing', alt: 'B' })
     assert.match(error, /send replaces alone, then change the words with media\.setMeta/)
+  })
+  const design = makeDir('design')
+  writeFileSync(join(design, 'tokens.json'), '{}')
+  const replacements = [
+    ['upload_media_file', { path: join(photos, 'b.png'), replaces: 'm-existing' }],
+    ['import_design_file', { path: join(design, 'tokens.json') }],
+  ]
+  for (const [tool, input] of replacements) {
+    await check(`${tool} sends the revisions the agent read, never the ones of now, with the dry run and the write`, async () => {
+      fake.expectedBase = { [READ_KEY]: 41 }
+      fake.doors = []
+      for (const dryRun of [true, false]) {
+        const answer = await remote.call(tool, { ...input, dryRun, baseRevisions: { [READ_KEY]: 41 } })
+        assert.equal(answer.answer?.ok, true, JSON.stringify(answer))
+        assert.equal('warning' in answer, false)
+      }
+      assert.equal(fake.doors.at(0).dryRun, true)
+      assert.equal(fake.doors.at(-1).dryRun, false)
+      fake.expectedBase = {}
+    })
+    await check(`${tool} says a person changed it since, and what to do`, async () => {
+      fake.expectedBase = { [READ_KEY]: 41 }
+      fake.personAt = 42
+      for (const dryRun of [true, false]) {
+        const { error, details } = await remote.call(tool, { ...input, dryRun, baseRevisions: { [READ_KEY]: 41 } })
+        assert.match(error, /^moved since\. Nothing was written.*tell the person what changed/)
+        assert.deepEqual([details.code, details.paths], ['stale_revision', ['media/m-existing']])
+      }
+      fake.expectedBase = {}
+      fake.personAt = 0
+    })
+    await check(`${tool} without revisions for what it replaces goes through and says nothing was checked`, async () => {
+      for (const baseRevisions of [undefined, {}, { 'pages/other': 3 }]) {
+        fake.expectedBase = baseRevisions ?? {}
+        for (const dryRun of [true, false]) {
+          const answer = await remote.call(tool, { ...input, dryRun, baseRevisions })
+          assert.equal(answer.answer?.ok, true, JSON.stringify(answer))
+          assert.match(answer.warning, /no baseRevisions for what it replaces/)
+        }
+      }
+      fake.expectedBase = {}
+    })
+    await check(`${tool} refuses revisions that are not paths and whole numbers before anything is sent`, async () => {
+      fake.calls = []
+      for (const baseRevisions of ['41', [41], null, { [READ_KEY]: '41' }, { [READ_KEY]: -1 }]) {
+        const { error } = await remote.call(tool, { ...input, baseRevisions })
+        assert.match(error, /object of paths and whole numbers/)
+      }
+      assert.deepEqual(fake.calls, [])
+    })
+  }
+  await check('a new file replaces nothing, so it carries no warning', async () => {
+    assert.equal('warning' in await remote.call('upload_media_file', { path: join(photos, 'a.jpg') }), false)
   })
   await check('a font file of any of the four formats goes through font.uploadFace with its content type', async () => {
     const faces = makeDir('faces')

@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const SERVER = { name: 'libretto-files', version: '1.2.2' }
+const SERVER = { name: 'libretto-files', version: '1.2.3' }
 const MIN_NODE_MAJOR = 18
 const INSTRUCTIONS = 'Local stdio file uploader for a core Libretto CMS site. Use upload_media_file or upload_media_files to send local images, SVGs, PDFs, or videos (up to 20 MB each) into Media without placing file bytes in context, upload_font_file for WOFF2/WOFF/TTF/OTF font faces, and import_design_file for Tokens Studio, W3C DTCG, or Figma variables files (.zip or .json). Requires LIBRETTO_MCP_TOKEN (and optionally LIBRETTO_URL, defaulting to https://librettocms.com); pass siteId when the token reaches multiple sites, and use dryRun: true to validate before writing.'
 const MiB = 1024 * 1024
@@ -63,6 +63,7 @@ class TokenRefusal extends LibrettoError {
 
 const SITE_ID = { type: 'string', minLength: 1, description: 'The site to upload to, one of the ids libretto\'s site_context lists: needed with a token of several sites, left out with a one-site token.' }
 const DRY_RUN = { type: 'boolean', description: 'Run every check the door makes (type, size, content, the site\'s space) and store nothing. A dry run counts toward the 60 uploads a minute.' }
+const BASE_REVISIONS = { type: 'object', additionalProperties: { type: 'integer', minimum: 0 }, description: 'What you read before deciding this change: site_context.baseRevisions, whole or only its `log:...` entry, with the `revisions` of your own writes since laid over it. Send the same ones with the dry run and with the write. Libretto then refuses the call as `stale_revision` when someone changed the same thing after that read. This server never reads them for you.' }
 const WORDS = { anyOf: [{ type: 'string', maxLength: 1000 }, { type: 'object', additionalProperties: { type: 'string', maxLength: 1000 } }] }
 const COLOUR = { type: 'string', pattern: '^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$' }
 
@@ -70,7 +71,7 @@ const TOOLS = [
   {
     name: 'upload_media_file',
     title: 'Upload media file',
-    description: 'Upload one file from this computer (an absolute path, a path starting with ~/, or relative to the working directory) into the core Libretto site\'s media library through the media.uploadFile door, without putting its bytes in the conversation. JPEG, PNG, GIF, WebP, SVG, MP4, WebM or PDF, at most 20 MB in one call; Libretto checks the file as Admin › Media does (type, size, content, the site\'s space) and says why when it refuses. A larger file or a ZIP archive goes up in Admin › Media, by a person. Give its alt text, caption and credit here (one string in the site\'s main language, or one per language); or, with `replaces` (a media id), the file becomes the new file of that entry, which keeps its words and folder, so every place that shows it follows. The upload is one step in History. The answer holds Libretto\'s answer: `id` (the media id: place it with tree.set_props `src: { "$media": "<id>" }`), `entryId` and `undo` (the call that takes the step back while it is the newest). For an SVG, `svgTextColor` names its colour that follows the text colour of the part drawing it, `svgAccentColor` the one that becomes its accent part.',
+    description: 'Upload one file from this computer (an absolute path, a path starting with ~/, or relative to the working directory) into the core Libretto site\'s media library through the media.uploadFile door, without putting its bytes in the conversation. JPEG, PNG, GIF, WebP, SVG, MP4, WebM or PDF, at most 20 MB in one call; Libretto checks the file as Admin › Media does (type, size, content, the site\'s space) and says why when it refuses. A larger file or a ZIP archive goes up in Admin › Media, by a person. Give its alt text, caption and credit here (one string in the site\'s main language, or one per language); or, with `replaces` (a media id), the file becomes the new file of that entry, which keeps its words and folder, so every place that shows it follows: send `baseRevisions` with it, so a file someone put there after you read is not replaced. The upload is one step in History. The answer holds Libretto\'s answer: `id` (the media id: place it with tree.set_props `src: { "$media": "<id>" }`), `entryId` and `undo` (the call that takes the step back while it is the newest). For an SVG, `svgTextColor` names its colour that follows the text colour of the part drawing it, `svgAccentColor` the one that becomes its accent part.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -82,6 +83,7 @@ const TOOLS = [
         replaces: { type: 'string', minLength: 1, description: 'A media id: this file becomes that entry\'s new file, of the same kind (a picture for a picture).' },
         svgTextColor: { ...COLOUR, description: 'SVG only: the file\'s colour that should follow the text colour of the part drawing it, such as "#1a1a1a" (currentColor already does).' },
         svgAccentColor: { ...COLOUR, description: 'SVG only: the colour of the file\'s one accent element, which becomes its accent part.' },
+        baseRevisions: BASE_REVISIONS,
         dryRun: DRY_RUN,
         siteId: SITE_ID,
       },
@@ -144,12 +146,13 @@ const TOOLS = [
   {
     name: 'import_design_file',
     title: 'Import design system file',
-    description: 'Import a design system file from this computer into the core Libretto site through the design.import door, as Editor › Design (Import and export) takes one, without putting its bytes in the conversation: a zip of Tokens Studio\'s multi-file layout (or the zip design.export answers), one Tokens Studio file, one plain DTCG file or a Figma variables export, .zip or .json, at most 20 MB in one call. It is an Administrator\'s. Every call dry-runs the door first. With dryRun true it stops there and answers the plan: how many values the file adds (`added`), changes (`changed`), keeps (`same`) and skips (`skipped`), each value in `rows`, the sets it adds (`newSets`) and the themes it makes or changes (`themes`); tell the person and wait for their yes. Without dryRun it then applies the import as one step, unless the plan changes nothing (`changes: 0`, `applied: false`). Libretto\'s refusals come back in its own words (a design that moved since the dry run: `stale_revision`, dry-run again). The answer holds Libretto\'s answer: the `plan`, and applied, `entryId`, `revisions`, `corrections` and `undo`, the call that takes the whole import back while it is the newest step.',
+    description: 'Import a design system file from this computer into the core Libretto site through the design.import door, as Editor › Design (Import and export) takes one, without putting its bytes in the conversation: a zip of Tokens Studio\'s multi-file layout (or the zip design.export answers), one Tokens Studio file, one plain DTCG file or a Figma variables export, .zip or .json, at most 20 MB in one call. It is an Administrator\'s. Every call dry-runs the door first. With dryRun true it stops there and answers the plan: how many values the file adds (`added`), changes (`changed`), keeps (`same`) and skips (`skipped`), each value in `rows`, the sets it adds (`newSets`) and the themes it makes or changes (`themes`); tell the person and wait for their yes. Without dryRun it then applies the import as one step, unless the plan changes nothing (`changes: 0`, `applied: false`). Send the `baseRevisions` you read, the same in both calls: a value someone changed after that read is refused as `stale_revision` and stays; without them it is replaced, and the answer says so (`warning`). Libretto\'s refusals come back in its own words. The answer holds Libretto\'s answer: the `plan`, and applied, `entryId`, `revisions`, `corrections` and `undo`, the call that takes the whole import back while it is the newest step.',
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string', minLength: 1, description: 'The design system file: a .zip or a .json (absolute, starting with ~/, or relative to the working directory).' },
         dryRun: { type: 'boolean', description: 'Only the dry run: the plan, nothing stored. Each call counts toward the 60 uploads a minute, its dry run too.' },
+        baseRevisions: BASE_REVISIONS,
         siteId: SITE_ID,
       },
       required: ['path'],
@@ -272,16 +275,43 @@ function mediaTypeOf(file, bytes) {
   return contentType
 }
 
-/** One door alone in a batch, dry-run or applied; on the doors' upload limit, one more try after a minute. */
-async function sendDoor(remote, name, input, dryRun, message) {
-  const batch = () => ({ requestId: randomUUID(), baseRevisions: {}, ...(message ? { message } : {}), operations: [{ name, input }] })
-  const tool = dryRun ? 'dry_run_ops' : 'apply_ops'
+/** The revisions the agent gave, as they are; none given is `{}`, which Libretto accepts unjudged (`unjudgedWarning`). */
+function givenRevisions(baseRevisions = {}) {
+  const valid = baseRevisions !== null && typeof baseRevisions === 'object' && !Array.isArray(baseRevisions)
+    && Object.values(baseRevisions).every(revision => Number.isInteger(revision) && revision >= 0)
+  if (!valid) throw new LibrettoError('baseRevisions is an object of paths and whole numbers, as site_context.baseRevisions gives it.')
+  return baseRevisions
+}
+
+/**
+ * What the answer of a door that replaces something says when the agent's `baseRevisions` do not cover it: neither the
+ * `log:` entry of its read, which covers every path, nor `path` itself. Libretto then judges it at the revisions now.
+ */
+function unjudgedWarning(baseRevisions, path) {
+  if (Object.keys(baseRevisions).some(key => key.startsWith('log:') || key === path)) return {}
+  return { warning: 'The call gave no baseRevisions for what it replaces, so Libretto did not check whether someone changed it after you read it: a newer edit is replaced without a refusal. Send the baseRevisions of your site_context read, with the dry run and with the write. A replaced edit is in History, and `undo` brings it back while this is the newest step.' }
+}
+
+/** What to do after a door is refused as `stale_revision`; the words Libretto gave come first. */
+const STALE_NEXT = 'Nothing was written: someone changed this after you read it. Read the paths in details.paths again, tell the person what changed, and only if this file should still replace it call again with the baseRevisions of a new site_context.'
+
+/**
+ * One `door` (`{ name, input, message, baseRevisions }`) alone in a batch, dry-run or applied, at the revisions the
+ * agent gave; on the doors' upload limit, one more try after a minute. The revisions this server could read itself
+ * just before are never sent: they would hide an edit made since the agent's own read.
+ */
+async function sendDoor(remote, { name, input, message, baseRevisions = {} }, dryRun) {
+  const send = () => remote.call(dryRun ? 'dry_run_ops' : 'apply_ops', { requestId: randomUUID(), baseRevisions, message, operations: [{ name, input }] })
+  const refusedAs = (error, code) => error instanceof LibrettoError && error.details?.code === code
   try {
-    return await remote.call(tool, batch())
+    return await send().catch(async (error) => {
+      if (!refusedAs(error, 'rate_limited')) throw error
+      await sleep(RATE_WAIT_MS)
+      return send()
+    })
   } catch (error) {
-    if (!(error instanceof LibrettoError) || error.details?.code !== 'rate_limited') throw error
-    await sleep(RATE_WAIT_MS)
-    return remote.call(tool, batch())
+    if (refusedAs(error, 'stale_revision')) throw new LibrettoError(`${error.message.replace(/\.?$/, '.')} ${STALE_NEXT}`, error.details)
+    throw error
   }
 }
 
@@ -300,7 +330,8 @@ function entryFieldsOf({ replaces, folderId, alt, caption, credit }) {
   return { replaces }
 }
 
-async function uploadMediaFile({ path, folderId, alt, caption, credit, replaces, svgTextColor, svgAccentColor, dryRun = false, siteId }) {
+async function uploadMediaFile({ path, folderId, alt, caption, credit, replaces, svgTextColor, svgAccentColor, baseRevisions, dryRun = false, siteId }) {
+  const revisions = givenRevisions(baseRevisions)
   const { file, bytes } = await localFile(path)
   const contentType = mediaTypeOf(file, bytes)
   const input = {
@@ -309,8 +340,9 @@ async function uploadMediaFile({ path, folderId, alt, caption, credit, replaces,
   }
   const remote = await remoteSession(siteId)
   await coreSite(remote)
-  const answer = await sendDoor(remote, 'media.uploadFile', input, dryRun, `${replaces === undefined ? 'Uploaded' : 'Replaced the file with'} ${basename(file)}`)
-  return { dryRun, file, bytes, contentType, answer }
+  const message = `${replaces === undefined ? 'Uploaded' : 'Replaced the file with'} ${basename(file)}`
+  const answer = await sendDoor(remote, { name: 'media.uploadFile', input, message, baseRevisions: revisions }, dryRun)
+  return { dryRun, file, bytes, contentType, ...(replaces === undefined ? {} : unjudgedWarning(revisions, `media/${replaces}`)), answer }
 }
 
 /** A case-insensitive test of a file name against `pattern`: `*`, `?` and `{a,b}`. */
@@ -400,7 +432,7 @@ async function uploadMediaFiles({ paths = [], directory, pattern, recursive = fa
     if (dryRun && position > 0) break
     const input = { filename: basename(entry.file), contentType: entry.contentType, data: (await readFile(entry.file)).toString('base64'), ...(folderId === undefined ? {} : { folderId }) }
     try {
-      const answer = await sendDoor(remote, 'media.uploadFile', input, dryRun, `Uploaded ${basename(entry.file)}`)
+      const answer = await sendDoor(remote, { name: 'media.uploadFile', input, message: `Uploaded ${basename(entry.file)}` }, dryRun)
       uploaded[nameOf(entry.file)] = answer?.id ?? null
     } catch (error) {
       if (error instanceof TokenRefusal || !(error instanceof LibrettoError)) throw error
@@ -431,15 +463,16 @@ async function uploadFontFile({ path, name, weight, style, display, fallbackStac
   }
   const remote = await remoteSession(siteId)
   await coreSite(remote)
-  const answer = await sendDoor(remote, 'font.uploadFace', input, dryRun, `Uploaded the font ${name}`)
+  const answer = await sendDoor(remote, { name: 'font.uploadFace', input, message: `Uploaded the font ${name}` }, dryRun)
   return { dryRun, file, bytes, answer }
 }
 
 /**
  * A design system file through the design.import door: a dry run first, which answers the plan; then, unless only the
- * dry run is asked or the plan changes nothing, the import applied as one step. Libretto's refusals as it words them.
+ * dry run is asked or the plan changes nothing, the import applied as one step, both at the revisions the agent gave.
  */
-async function importDesignFile({ path, dryRun = false, siteId }) {
+async function importDesignFile({ path, baseRevisions, dryRun = false, siteId }) {
+  const revisions = givenRevisions(baseRevisions)
   const { file, bytes } = await localFile(path)
   if (!DESIGN_FILES.has(extname(file).toLowerCase())) {
     throw new LibrettoError(`${basename(file)} is not a design system file: design.import reads a .zip (Tokens Studio's multi-file layout, or the zip design.export answers) or one .json file (Tokens Studio, plain DTCG or a Figma variables export).`)
@@ -449,11 +482,12 @@ async function importDesignFile({ path, dryRun = false, siteId }) {
   const input = { fileName: basename(file), data: (await readFile(file)).toString('base64') }
   const remote = await remoteSession(siteId)
   await coreSite(remote)
-  const message = `Imported the design system file ${basename(file)}`
-  const planned = await sendDoor(remote, 'design.import', input, true, message)
-  if (dryRun || planned?.changes === 0) return { dryRun, applied: false, file, bytes, answer: planned }
-  const answer = await sendDoor(remote, 'design.import', input, false, message)
-  return { dryRun, applied: answer?.changes !== 0, file, bytes, answer }
+  const door = { name: 'design.import', input, message: `Imported the design system file ${basename(file)}`, baseRevisions: revisions }
+  const planned = await sendDoor(remote, door, true)
+  if (planned?.changes === 0) return { dryRun, applied: false, file, bytes, answer: planned }
+  if (dryRun) return { dryRun, applied: false, file, bytes, ...unjudgedWarning(revisions), answer: planned }
+  const answer = await sendDoor(remote, door, false)
+  return { dryRun, applied: answer?.changes !== 0, file, bytes, ...unjudgedWarning(revisions), answer }
 }
 
 const TOOL_HANDLERS = { upload_media_file: uploadMediaFile, upload_media_files: uploadMediaFiles, upload_font_file: uploadFontFile, import_design_file: importDesignFile }
