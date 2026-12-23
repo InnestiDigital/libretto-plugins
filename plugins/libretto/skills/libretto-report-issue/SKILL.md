@@ -27,7 +27,7 @@ Ask the user before filing when the report would quote their content or their cl
 
 Write `title`, `body`, `steps`, `expected` and `actual` in the user's language (Italian for an Italian studio): the platform owner and the user both read them.
 
-- `title`: one line, the symptom as the person sees it, with the admin's names for places: "Non si può programmare una pubblicazione", "Il pulsante non accetta uno sfondo diverso al passaggio del mouse". No tool or op names, ids or codes in the title: they go in `steps` and `actual`, in backticks.
+- `title`: one line, the symptom as the person sees it, with the admin's names for places: "Non si può ripetere una pubblicazione ogni settimana", "Il pulsante non accetta uno sfondo diverso al passaggio del mouse". No tool or op names, ids or codes in the title: they go in `steps` and `actual`, in backticks.
 - `body` (Markdown): what you were doing and for whom, what blocked you, what you did instead.
 - `steps`: the shortest sequence that reproduces it, with op names and inputs (ids are fine, secrets never).
 - `expected` and `actual`: what should happen; the exact `code`, `status` and `message` you got.
@@ -41,10 +41,10 @@ Never put a token, a password, a visitor's message or a whole page in a report.
 Call `report_issue`:
 
 ```json
-{ "title": "Non si può programmare una pubblicazione", "category": "missing-capability", "severity": "medium",
-  "body": "La persona voleva pubblicare la pagina di primavera lunedì alle 9. Ho cercato con `discover_operations` \"publish\": c'è solo `publication.publish`, che pubblica subito.",
-  "steps": "1. `discover_operations` `{ \"query\": \"publish\" }`\n2. nessuna operazione accetta una data", "expected": "Una porta che pubblica a un'ora data",
-  "actual": "Solo `publication.publish` e `version.publish`, che vanno online subito" }
+{ "title": "Non si può ripetere una pubblicazione ogni settimana", "category": "missing-capability", "severity": "medium",
+  "body": "La persona vuole pubblicare un numero nuovo ogni lunedì. Ho cercato con `discover_operations` \"publish\": nessuna operazione ripete una pubblicazione.",
+  "steps": "1. `discover_operations` `{ \"query\": \"publish\" }`\n2. nessuna operazione accetta una ripetizione", "expected": "Una porta che ripete la pubblicazione ogni settimana",
+  "actual": "`publication.publish` e `version.publish` vanno online subito; publication.schedule propone una data sola" }
 ```
 
 Tell the user in one sentence, in their words, what you reported ("Ho segnalato al team di Libretto che …"); give the report's id only if they ask. At most 20 reports an hour per person: past that, stop and summarise the rest for the user. Read the answers later in `reports`.

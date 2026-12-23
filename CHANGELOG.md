@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The skills read a page's status in the `pages` resource and the site's name where each answer gives it. They pointed to `site_context`, which has neither.
+- The skills read a page's status in the `pages` resource and the site's name where each answer gives it. They looked for both in the wrong place in `site_context`.
+- They say what is true of publishing at a set time: the door exists, and new schedules are paused today.
 
 ## [1.2.4] - 2026-12-23
 
