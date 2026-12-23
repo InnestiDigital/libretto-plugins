@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The skills read a page's status in the `pages` resource and the site's name where each answer gives it. They pointed to `site_context`, which has neither.
+
 ## [1.2.4] - 2026-12-23
 
 - `upload_media_files` skips the files already in Media again, and again refuses a folder larger than the space left. Libretto lists its resources as paths under `resourceBase`; the uploader looked for full addresses, found none and uploaded everything twice. It reads both forms.

@@ -38,12 +38,12 @@ A token reaches one site, the sites its maker chose, or every site of a workspac
 
 - **One site**: `site_context` answers that site. Leave `siteId` out of every call.
 - **Several sites**: `site_context` without `siteId` answers `sites` instead. Pick the site the user named, by its name or address; if they named none, or two could match, show the list and ask. Then call `site_context` with that `siteId` and pass the same `siteId` on every call that works on the site (`read_resources` names the site in each URI). A call without it answers `site_required`; an id the token does not reach, `site_unknown`.
-- **Check every answer's `site`** (id, name, address). If it is not the site the user means, stop and say so.
+- **Check which site you are on.** `site_context` for one site has no `site` field: read its `host`, `primaryDomain` and `workspace`, and `resourceBase`, which holds the site's id. The answers of `discover_operations`, `dry_run_ops` and `apply_ops` name it in `site` (`id`, `name`, `host`). If it is not the site the user means, stop and say so.
 - **Switching site**: say so, call `site_context` with the new `siteId`, and use its `baseRevisions`: each site has its own.
 
 ## The loop
 
-1. **Context.** `site_context` once per conversation. Keep: the pages (ids, names, addresses, status), `locales`, the definitions (the header `region.header`, the footer `region.footer`, the layouts such as `layout.default`, the components), `user.may` (what your role may do), `baseRevisions`, `urls` and `resources`.
+1. **Context.** `site_context` once per conversation. Keep: the pages (`id`, `name`, `slug`; their full address and status are in the `pages` resource), `locales`, the definitions (the header `region.header`, the footer `region.footer`, the layouts such as `layout.default`, the components), `user.may` (what your role may do), `baseRevisions`, `urls`, `resourceBase` and `resources`.
 2. **Read before you write, small.** `read_resources` takes up to 16 URIs, each `libretto://site/<siteId>/<path>`:
    - `page/<pageId>`: the page's parts in order, one line each, with ids. Find your part by its name, words and place.
    - `texts/<pageId>?lang=<locale>`: its words and pictures by section, with the op that writes each.

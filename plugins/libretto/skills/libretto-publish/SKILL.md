@@ -15,7 +15,7 @@ Publish, make a version live or roll back only when the human says so in this co
 
 1. List what this session changed, in the user's words: the page and what it did.
 2. Read `glance`: what is live, the changes to publish (everyone's, not only yours) and the last step. A publish ships **all** of them: name to the user anything that is not yours.
-3. Check the pages' status in `site_context` (or `pages`): a page marked `draft` stays off the live site even after publishing. If the user edited one and wants it online, `page.setStatus` `{ "pageId", "status": "published" }` marks it for the publish (an edit: it has its own batch and its own undo). A collection item goes live only with status `published` (`item.set`).
+3. Check each page's `status` in the `pages` resource (`site_context` does not give it): a page marked `draft` stays off the live site even after publishing. If the user edited one and wants it online, `page.setStatus` `{ "pageId", "status": "published" }` marks it for the publish (an edit: it has its own batch and its own undo). A collection item goes live only with status `published` (`item.set`).
 4. Look at what Checks finds before it goes live: `site-findings` (how many findings each page has), `findings/<pageId>?locale=<locale>` for the pages you changed. Tell the user about the ones that concern this change.
 5. Dry-run the publish (below): it judges it with nothing stored. A `stale_revision` means the draft moved since you read it: read again and tell the user what else changed.
 6. Ask: "Pubblico queste modifiche adesso?" and wait.
