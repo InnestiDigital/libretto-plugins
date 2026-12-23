@@ -170,7 +170,7 @@ function renderTools() {
       lines.push('')
     }
   }
-  lines.push('## Resources', '', 'Each URI is `libretto://site/<siteId>/<path>`; `site_context.resources` lists every one, ready for `read_resources`. A key in `<>` is an id from `site_context` or another read; one answer holds at most 40,000 characters (a long list is cut and named in `bounded`, with its `next` URI).', '')
+  lines.push('## Resources', '', 'Each URI is `libretto://site/<siteId>/<path>`; `site_context` gives the start as `resourceBase` and lists the paths in `resources`: join the two for `read_resources`. A key in `<>` is an id from `site_context` or another read; one answer holds at most 40,000 characters (a long list is cut and named in `bounded`, with its `next` URI).', '')
   lines.push('| Path | Holds |', '|---|---|')
   for (const resource of registry.resources) lines.push(`| \`${resource.path}\` | ${escape(resource.says)} |`)
   lines.push('', '## Places', '', 'The admin places a refusal sends a person to (`place`), each a key of `site_context.urls.places`, whose value is its link: hand the person the link, never build it yourself.', '')
